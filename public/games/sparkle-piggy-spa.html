@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sparkle Piggy Spa &amp; Sanctuary ✨🐷</title>
+    <style>
+        /* Pastel theme design tokens and full-viewport layout */
+        :root {
+            --blush-bg: #fff1f7;
+            --blush-soft: #ffe0ed;
+            --rose-accent: #ff6fa5;
+            --rose-deep: #d63b78;
+            --lavender-soft: #f3e8ff;
+            --lavender-accent: #b779f4;
+            --mint-soft: #e6fcf5;
+            --mint-accent: #38c9a8;
+            --cream: #fffdf9;
+            --ink: #592643;
+            --ink-soft: #8c4b6f;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, source-sans-pro, sans-serif;
+            background: linear-gradient(135deg, #ffd4e7 0%, #fff6fa 38%, #ead8ff 72%, #d3f9ea 100%);
+            color: var(--ink);
+            touch-action: none;
+        }
+
+        #game-wrapper {
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Top bar: mode tabs, progress, scene & pig controls */
+        .top-bar {
+            flex-shrink: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 2px solid #fbcfe8;
+            box-shadow: 0 4px 16px rgba(214, 59, 120, 0.08);
+            z-index: 20;
+        }
+
+        .mode-tabs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #fce7f3;
+            padding: 3px;
+            border-radius: 999px;
+            border: 1.5px solid #f9a8d4;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--ink-soft);
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ff7eb3 0%, #ff5c93 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(214, 59, 120, 0.28);
+        }
+
+        .pig-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff8fb;
+            border: 1.5px solid #fbcfe8;
+            border-radius: 999px;
+            padding: 4px 10px;
+            min-width: 0;
+        }
+
+        .pig-name {
+            font-weight: 800;
+            font-size: 13px;
+            color: var(--rose-deep);
+            white-space: nowrap;
+        }
+
+        .pig-breed {
+            font-weight: 600;
+            font-size: 11px;
+            color: var(--ink-soft);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 150px;
+        }
+
+        .progress-cluster {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 118px;
+        }
+
+        .progress-track {
+            position: relative;
+            width: 92px;
+            height: 15px;
+            background: #fce7f3;
+            border-radius: 999px;
+            border: 1.5px solid #f9a8d4;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ff85b3 0%, #c084fc 55%, #4fd1c5 100%);
+            transition: width 0.22s ease;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--rose-deep);
+            min-width: 34px;
+            text-align: right;
+        }
+
+        .pill-btn {
+            border: 1.5px solid #f9a8d4;
+            background: #ffffff;
+            color: var(--ink);
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(214, 59, 120, 0.08);
+            transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .pill-btn:hover:not(:disabled) {
+            background: #fff0f7;
+            transform: translateY(-1px);
+        }
+
+        .pill-btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .pill-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .pill-btn.send-ready {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            border-color: #6ee7b7;
+            color: #ffffff;
+            animation: pulseGlow 1.6s infinite;
+        }
+
+        .pill-btn.danger-soft {
+            border-color: #fda4af;
+            background: #fff1f2;
+            color: #be123c;
+        }
+
+        .scene-select {
+            border: 1.5px solid #e9d5ff;
+            background: #faf5ff;
+            color: #6b21a8;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        /* Canvas container */
+        #canvas-container {
+            position: relative;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Floating banners & arrival badges */
+        .floating-hint {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid #f9a8d4;
+            color: var(--rose-deep);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 999px;
+            box-shadow: 0 6px 18px rgba(214, 59, 120, 0.12);
+            pointer-events: none;
+            max-width: 92%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 12;
+        }
+
+        .arrival-badge {
+            position: absolute;
+            top: 44px;
+            left: 50%;
+            transform: translateX(-50%) translateY(0);
+            background: linear-gradient(135deg, #fff5fa 0%, #f3e8ff 100%);
+            border: 2px solid #f472b6;
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 800;
+            padding: 5px 14px;
+            border-radius: 999px;
+            box-shadow: 0 6px 16px rgba(168, 85, 247, 0.16);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            white-space: nowrap;
+            z-index: 13;
+        }
+
+        .arrival-badge.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(2px);
+        }
+
+        /* Error recovery banner */
+        #error-banner {
+            display: none;
+            position: absolute;
+            top: 52px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff1f2;
+            border: 2px solid #fb7185;
+            color: #9f1239;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 18px;
+            box-shadow: 0 8px 20px rgba(159, 18, 57, 0.16);
+            max-width: 92%;
+            text-align: center;
+            z-index: 30;
+        }
+
+        #error-banner.show {
+            display: block;
+        }
+
+        /* Bottom tool & sanctuary bar */
+        .bottom-bar {
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.92);
+            border-top: 2px solid #fbcfe8;
+            padding: 8px 10px 10px;
+            box-shadow: 0 -4px 16px rgba(214, 59, 120, 0.08);
+            z-index: 20;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .tool-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 6px 4px;
+            border-radius: 16px;
+            border: 2px solid #fbcfe8;
+            background: #fff9fc;
+            color: var(--ink);
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            min-width: 0;
+        }
+
+        .tool-btn:hover {
+            background: #ffeef6;
+            transform: translateY(-2px);
+        }
+
+        .tool-btn.active {
+            background: linear-gradient(180deg, #ff85b3 0%, #ff5c93 100%);
+            border-color: #ffffff;
+            color: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(214, 59, 120, 0.28);
+        }
+
+        .tool-btn.recommended:not(.active) {
+            border-color: #c084fc;
+            background: #faf5ff;
+            animation: recPulse 1.35s infinite;
+        }
+
+        .tool-icon {
+            font-size: 18px;
+            line-height: 1.1;
+        }
+
+        .tool-label {
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .pen-controls {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .pen-controls.active {
+            display: flex;
+        }
+
+        .tool-grid.hidden-bar {
+            display: none;
+        }
+
+        .pen-info {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--rose-deep);
+            background: #fce7f3;
+            border: 1.5px solid #f9a8d4;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        @keyframes recPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(192, 132, 252, 0.45); }
+            50% { box-shadow: 0 0 0 6px rgba(192, 132, 252, 0); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+            50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+        }
+
+        @media (max-width: 600px) {
+            .top-bar {
+                padding: 6px 8px;
+                gap: 4px;
+            }
+            .pig-breed {
+                max-width: 96px;
+                font-size: 10px;
+            }
+            .progress-track {
+                width: 68px;
+                height: 13px;
+            }
+            .tool-grid {
+                gap: 4px;
+            }
+            .tool-btn {
+                padding: 5px 2px;
+                border-radius: 13px;
+            }
+            .tool-icon {
+                font-size: 16px;
+            }
+            .tool-label {
+                font-size: 9px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-wrapper">
+        <!-- Top Navigation & Status Bar -->
+        <header class="top-bar">
+            <div class="mode-tabs" role="tablist" aria-label="Game View">
+                <button id="tabSpa" class="tab-btn active" role="tab" aria-selected="true" type="button">🛁 Spa &amp; Clinic</button>
+                <button id="tabPen" class="tab-btn" role="tab" aria-selected="false" type="button">🏡 Piggy Pen (<span id="penCount">0</span>)</button>
+            </div>
+
+            <div class="pig-badge">
+                <span id="pigNameDisplay" class="pig-name">Rosie</span>
+                <span id="pigBreedDisplay" class="pig-breed">Teacup Micro Pig</span>
+                <span id="pigDirtTag" class="pig-breed" style="color:#b8326a;font-weight:700;">• Mud-Splashed</span>
+            </div>
+
+            <div class="progress-cluster">
+                <div class="progress-track" aria-label="Cleanliness and care progress">
+                    <div id="progressBarFill" class="progress-fill"></div>
+                </div>
+                <span id="progressText" class="progress-label">0%</span>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <select id="sceneSelect" class="scene-select" aria-label="Scene Preset">
+                    <option value="garden">🌼 Garden</option>
+                    <option value="forest">🌿 Forest</option>
+                    <option value="bramble">🩹 Bramble</option>
+                </select>
+                <button id="sendToPenBtn" class="pill-btn" type="button" disabled>🏡 Send to Pen!</button>
+                <button id="nextPigBtn" class="pill-btn" type="button">🎲 Next</button>
+                <button id="muteBtn" class="pill-btn" type="button" aria-label="Toggle sound">🔊</button>
+            </div>
+        </header>
+
+        <!-- Main Interactive Canvas Area -->
+        <main id="canvas-container">
+            <canvas id="gameCanvas"></canvas>
+            <div id="hintBanner" class="floating-hint">✨ Pick out twigs &amp; thorns, scrub crusts, rinse &amp; heal booboos! ✨</div>
+            <div id="arrivalBadge" class="arrival-badge">🐷 New friend arrived!</div>
+            <div id="error-banner" role="alert"></div>
+        </main>
+
+        <!-- Bottom Toolbar & Piggy Pen Controls -->
+        <footer class="bottom-bar">
+            <div id="spaToolbar" class="tool-grid" role="toolbar" aria-label="Grooming and First-Aid Tools">
+                <button id="tool-comb" class="tool-btn" data-tool="comb" type="button">
+                    <span class="tool-icon">🪮</span>
+                    <span class="tool-label">Comb/Pick</span>
+                </button>
+                <button id="tool-sponge" class="tool-btn" data-tool="sponge" type="button">
+                    <span class="tool-icon">🧼</span>
+                    <span class="tool-label">Sponge</span>
+                </button>
+                <button id="tool-pipe" class="tool-btn active" data-tool="pipe" type="button">
+                    <span class="tool-icon">🚿</span>
+                    <span class="tool-label">Water Pipe</span>
+                </button>
+                <button id="tool-spray" class="tool-btn" data-tool="spray" type="button">
+                    <span class="tool-icon">🧴</span>
+                    <span class="tool-label">Antiseptic</span>
+                </button>
+                <button id="tool-bandage" class="tool-btn" data-tool="bandage" type="button">
+                    <span class="tool-icon">🩹</span>
+                    <span class="tool-label">Bandage</span>
+                </button>
+                <button id="tool-dryer" class="tool-btn" data-tool="dryer" type="button">
+                    <span class="tool-icon">💨</span>
+                    <span class="tool-label">Blow-Dry</span>
+                </button>
+                <button id="tool-crown" class="tool-btn" data-tool="crown" type="button">
+                    <span class="tool-icon">👑</span>
+                    <span class="tool-label">Style</span>
+                </button>
+            </div>
+
+            <div id="penControls" class="pen-controls">
+                <span class="pen-info">🌸 Tap a piggy to pet • Toss yummy treats!</span>
+                <button id="dropStrawberryBtn" class="pill-btn" type="button">🍓 Toss Strawberry</button>
+                <button id="dropAppleBtn" class="pill-btn" type="button">🍎 Toss Apple</button>
+                <button id="clearPenBtn" class="pill-btn danger-soft" type="button">🧹 Clear</button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        /* Global error safety so uncaught issues surface cleanly without freezing */
+        function showErrorBanner(message) {
+            try {
+                const el = document.getElementById("error-banner");
+                if (el) {
+                    el.textContent = "💗 Gentle Recovery: " + (message || "Something unexpected happened.");
+                    el.classList.add("show");
+                }
+            } catch (_) {}
+        }
+
+        window.addEventListener("error", function (event) {
+            showErrorBanner(event && event.message ? event.message : "Runtime error caught.");
+        });
+
+        window.addEventListener("unhandledrejection", function (event) {
+            const reason = event && event.reason ? (event.reason.message || String(event.reason)) : "Async error";
+            showErrorBanner(reason);
+        });
+
+        /* Safe storage wrapper with in-memory fallback when localStorage is unavailable */
+        const memoryStore = new Map();
+        const storage = {
+            get(key) {
+                try {
+                    if (window && window.localStorage) {
+                        const val = window.localStorage.getItem(key);
+                        if (val !== null) return val;
+                    }
+                } catch (_) {}
+                return memoryStore.has(key) ? memoryStore.get(key) : null;
+            },
+            set(key, value) {
+                try {
+                    if (window && window.localStorage) {
+                        window.localStorage.setItem(key, String(value));
+                    }
+                } catch (_) {}
+                memoryStore.set(key, String(value));
+            },
+            remove(key) {
+                try {
+                    if (window && window.localStorage) {
+                        window.localStorage.removeItem(key);
+                    }
+                } catch (_) {}
+                memoryStore.delete(key);
+            }
+        };
+
+        const LAST_PIG_STORAGE_KEY = "sparkle_piggy_spa_last_pig_v1";
+        const PEN_STORAGE_KEY = "sparkle_piggy_spa_pen_pigs_v1";
+
+        /* Gentle Web Audio API synthesizer with mute toggle */
+        class PastelAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.lastSprayTick = 0;
+                this.lastScrubTick = 0;
+            }
+
+            resume() {
+                try {
+                    if (this.muted) return;
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === "suspended") {
+                        this.ctx.resume().catch(() => {});
+                    }
+                } catch (_) {}
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                if (!this.muted) {
+                    this.resume();
+                    this.playChime([523.25, 659.25]);
+                }
+                return this.muted;
+            }
+
+            playClick() {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(640, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.06);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } catch (_) {}
+            }
+
+            playWaterTick() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                if (now - this.lastSprayTick < 0.085) return;
+                this.lastSprayTick = now;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = "triangle";
+                    const baseFreq = 720 + Math.random() * 420;
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.05);
+                    gain.gain.setValueAtTime(0.032, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } catch (_) {}
+            }
+
+            playScrubTick() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                if (now - this.lastScrubTick < 0.095) return;
+                this.lastScrubTick = now;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = "sine";
+                    const f = 360 + Math.random() * 180;
+                    osc.frequency.setValueAtTime(f, now);
+                    osc.frequency.exponentialRampToValueAtTime(f * 0.82, now + 0.06);
+                    gain.gain.setValueAtTime(0.035, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } catch (_) {}
+            }
+
+            playPop(pitch = 580) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(pitch * 0.7, now);
+                    osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.09);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.11);
+                } catch (_) {}
+            }
+
+            playOink() {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = "sawtooth";
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.exponentialRampToValueAtTime(510, now + 0.09);
+                    osc.frequency.exponentialRampToValueAtTime(390, now + 0.18);
+                    gain.gain.setValueAtTime(0.045, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } catch (_) {}
+            }
+
+            playChime(notes = [523.25, 659.25, 783.99, 1046.5]) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    notes.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = "triangle";
+                        const start = now + idx * 0.08;
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(0.065, start);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.3);
+                    });
+                } catch (_) {}
+            }
+        }
+
+        /* Six distinct pig breeds with unique coats, ears, snouts, legs & cute traits */
+        const PIG_BREEDS = [
+            {
+                id: "teacup",
+                name: "Teacup Micro Pig",
+                coat: "#ffb8d2",
+                coatShade: "#f28cb5",
+                snout: "#ff8ab8",
+                earStyle: "perky",
+                hasSpots: false,
+                hasSaddle: false,
+                hasWattles: false,
+                hasTuft: false,
+                sockColor: "#ff9bc2",
+                trait: "Petite & bubbly"
+            },
+            {
+                id: "berkshire",
+                name: "Berkshire Belle",
+                coat: "#5b466a",
+                coatShade: "#433150",
+                snout: "#f9c2d6",
+                earStyle: "perky",
+                hasSpots: false,
+                hasSaddle: false,
+                hasWattles: false,
+                hasTuft: false,
+                sockColor: "#fff8fb",
+                trait: "Plum coat & snowy socks"
+            },
+            {
+                id: "hampshire",
+                name: "Hampshire Princess",
+                coat: "#4b3857",
+                coatShade: "#35263f",
+                snout: "#fbc4d8",
+                earStyle: "perky",
+                hasSpots: false,
+                hasSaddle: true,
+                hasWattles: false,
+                hasTuft: false,
+                sockColor: "#fff8fb",
+                trait: "Velvet coat & white saddle"
+            },
+            {
+                id: "kunekune",
+                name: "Kunekune Fluff",
+                coat: "#ffe5bd",
+                coatShade: "#f4c88c",
+                snout: "#ffb3c6",
+                earStyle: "floppy",
+                hasSpots: false,
+                hasSaddle: false,
+                hasWattles: true,
+                hasTuft: true,
+                sockColor: "#ffd6a5",
+                trait: "Fluffy tuft & chin wattles"
+            },
+            {
+                id: "gloucester",
+                name: "Gloucestershire Spot",
+                coat: "#fff6eb",
+                coatShade: "#eedac4",
+                snout: "#ffa8c5",
+                earStyle: "floppy",
+                hasSpots: true,
+                hasSaddle: false,
+                hasWattles: false,
+                hasTuft: false,
+                sockColor: "#f7c5d8",
+                trait: "Creamy coat & rosy spots"
+            },
+            {
+                id: "tamworth",
+                name: "Tamworth Ginger",
+                coat: "#f69d6e",
+                coatShade: "#de7b4b",
+                snout: "#ffb0c8",
+                earStyle: "perky",
+                hasSpots: false,
+                hasSaddle: false,
+                hasWattles: false,
+                hasTuft: true,
+                sockColor: "#eb8959",
+                trait: "Warm strawberry-ginger"
+            }
+        ];
+
+        const PIG_NAMES = [
+            "Rosie", "Peaches", "Mochi", "Cupcake", "Poppy", "Clover",
+            "Biscuit", "Pippa", "Lulu", "Honeydew", "Dottie", "Muffin"
+        ];
+
+        const DIRT_LEVELS = {
+            dusty: { id: "dusty", label: "Lightly Dusty", crustCount: 1, mudCount: 4, debrisCount: 1, thornCount: 0, scrapeCount: 0 },
+            splashed: { id: "splashed", label: "Mud-Splashed", crustCount: 3, mudCount: 7, debrisCount: 3, thornCount: 1, scrapeCount: 1 },
+            swamp: { id: "swamp", label: "Swamp Monster", crustCount: 6, mudCount: 11, debrisCount: 5, thornCount: 2, scrapeCount: 2 }
+        };
+
+        const ACCESSORIES = [
+            { id: "none", label: "No Hat", icon: "✨" },
+            { id: "bow", label: "Satin Bow", icon: "🎀" },
+            { id: "crown_flower", label: "Flower Crown", icon: "🌸" },
+            { id: "tiara", label: "Star Tiara", icon: "👑" },
+            { id: "pearls", label: "Pearl Collar", icon: "📿" },
+            { id: "sunhat", label: "Sun Hat", icon: "👒" },
+            { id: "butterfly", label: "Butterfly Clip", icon: "🦋" }
+        ];
+
+        const SCENE_THEMES = {
+            garden: {
+                skyTop: "#ffe9f3",
+                skyBottom: "#e8fff6",
+                hillBack: "#c6f6d5",
+                hillFront: "#9ae6b4",
+                accentEmoji: "🌷"
+            },
+            forest: {
+                skyTop: "#e6fffa",
+                skyBottom: "#f0fdf4",
+                hillBack: "#86efac",
+                hillFront: "#4ade80",
+                accentEmoji: "🍄"
+            },
+            bramble: {
+                skyTop: "#fdf4ff",
+                skyBottom: "#fff1f2",
+                hillBack: "#d8b4fe",
+                hillFront: "#a7f3d0",
+                accentEmoji: "🌹"
+            }
+        };
+
+        /* DOM references */
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const container = document.getElementById("canvas-container");
+
+        const tabSpa = document.getElementById("tabSpa");
+        const tabPen = document.getElementById("tabPen");
+        const penCountEl = document.getElementById("penCount");
+        const pigNameDisplay = document.getElementById("pigNameDisplay");
+        const pigBreedDisplay = document.getElementById("pigBreedDisplay");
+        const pigDirtTag = document.getElementById("pigDirtTag");
+        const progressBarFill = document.getElementById("progressBarFill");
+        const progressText = document.getElementById("progressText");
+        const sceneSelect = document.getElementById("sceneSelect");
+        const sendToPenBtn = document.getElementById("sendToPenBtn");
+        const nextPigBtn = document.getElementById("nextPigBtn");
+        const muteBtn = document.getElementById("muteBtn");
+        const hintBanner = document.getElementById("hintBanner");
+        const arrivalBadge = document.getElementById("arrivalBadge");
+        const spaToolbar = document.getElementById("spaToolbar");
+        const penControls = document.getElementById("penControls");
+        const dropStrawberryBtn = document.getElementById("dropStrawberryBtn");
+        const dropAppleBtn = document.getElementById("dropAppleBtn");
+        const clearPenBtn = document.getElementById("clearPenBtn");
+
+        const audio = new PastelAudio();
+
+        /* Game state */
+        const state = {
+            view: "spa", // "spa" | "pen"
+            activeTool: "pipe",
+            scene: "garden",
+            pig: null,
+            pointer: { x: 0, y: 0, active: false, down: false, prevX: 0, prevY: 0 },
+            particles: [],
+            floatingTexts: [],
+            celebratedComplete: false,
+            time: 0,
+            arrivalTimeout: null
+        };
+
+        const penState = {
+            pigs: [],
+            treats: []
+        };
+
+        /* Layout metrics in logical CSS pixels */
+        let viewW = 800;
+        let viewH = 500;
+        let pigCenter = { x: 400, y: 290, scale: 1 };
+
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            viewW = Math.max(300, Math.floor(rect.width || window.innerWidth));
+            viewH = Math.max(240, Math.floor(rect.height || (window.innerHeight - 120)));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            canvas.width = Math.floor(viewW * dpr);
+            canvas.height = Math.floor(viewH * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const minDim = Math.min(viewW, viewH * 0.92);
+            pigCenter = {
+                x: viewW * 0.5,
+                y: viewH * 0.56,
+                scale: Math.max(0.62, Math.min(1.38, minDim / 410))
+            };
+        }
+
+        /* Non-repeating random pig selection across reloads and Next actions */
+        function pickNonRepeatingPig(forcedBreedId = null, forcedDirtKey = null) {
+            const lastKey = storage.get(LAST_PIG_STORAGE_KEY);
+            const allCombos = [];
+            for (const breed of PIG_BREEDS) {
+                for (const name of PIG_NAMES) {
+                    allCombos.push({ breed, name, key: breed.id + "::" + name });
+                }
+            }
+
+            let candidates = allCombos.filter(c => c.key !== lastKey);
+            if (forcedBreedId) {
+                const breedMatches = candidates.filter(c => c.breed.id === forcedBreedId);
+                if (breedMatches.length > 0) candidates = breedMatches;
+            }
+            if (candidates.length === 0) candidates = allCombos;
+
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            storage.set(LAST_PIG_STORAGE_KEY, chosen.key);
+
+            const dirtKeys = Object.keys(DIRT_LEVELS);
+            const dirtKey = forcedDirtKey && DIRT_LEVELS[forcedDirtKey]
+                ? forcedDirtKey
+                : dirtKeys[Math.floor(Math.random() * dirtKeys.length)];
+
+            return {
+                breed: chosen.breed,
+                name: chosen.name,
+                dirtKey
+            };
+        }
+
+        /* Generate multi-layer dirt, twigs/leaves, thorns & scrapes on the pig */
+        function createPigInstance(forcedBreedId = null, forcedDirtKey = null) {
+            const picked = pickNonRepeatingPig(forcedBreedId, forcedDirtKey);
+            const dirtCfg = DIRT_LEVELS[picked.dirtKey] || DIRT_LEVELS.splashed;
+
+            // Normalized body-relative coordinates: dx in [-0.85, 0.85], dy in [-0.95, 0.75]
+            const crusts = [];
+            for (let i = 0; i < dirtCfg.crustCount; i++) {
+                crusts.push({
+                    dx: (Math.random() - 0.5) * 1.25,
+                    dy: -0.25 + (Math.random() - 0.5) * 0.95,
+                    rx: 26 + Math.random() * 14,
+                    ry: 18 + Math.random() * 10,
+                    softness: 0, // 0..1 when scrubbed with sponge into suds
+                    washed: false
+                });
+            }
+
+            const mudPatches = [];
+            for (let i = 0; i < dirtCfg.mudCount; i++) {
+                mudPatches.push({
+                    dx: (Math.random() - 0.5) * 1.45,
+                    dy: -0.45 + (Math.random() - 0.5) * 1.15,
+                    r: 18 + Math.random() * 15,
+                    cleanliness: 0 // 0..1 rinsed by water pipe
+                });
+            }
+
+            const debrisKinds = ["twig", "leaf", "burr"];
+            const debris = [];
+            for (let i = 0; i < dirtCfg.debrisCount; i++) {
+                debris.push({
+                    kind: debrisKinds[i % debrisKinds.length],
+                    dx: (Math.random() - 0.5) * 1.35,
+                    dy: -0.55 + (Math.random() - 0.5) * 1.0,
+                    angle: (Math.random() - 0.5) * 1.4,
+                    removed: false
+                });
+            }
+
+            const thorns = [];
+            for (let i = 0; i < dirtCfg.thornCount; i++) {
+                thorns.push({
+                    dx: (Math.random() - 0.5) * 1.1,
+                    dy: -0.3 + (Math.random() - 0.5) * 0.85,
+                    angle: -0.6 + Math.random() * 1.2,
+                    pulled: false
+                });
+            }
+
+            // Scrapes (booboos): step 1 antiseptic spray -> step 2 pastel bandage
+            const scrapes = [];
+            const bandageShapes = ["heart", "star"];
+            for (let i = 0; i < dirtCfg.scrapeCount; i++) {
+                scrapes.push({
+                    dx: (Math.random() - 0.5) * 1.05,
+                    dy: -0.1 + (Math.random() - 0.5) * 0.8,
+                    sprayed: false,
+                    bandaged: false,
+                    shape: bandageShapes[i % bandageShapes.length]
+                });
+            }
+
+            return {
+                id: Date.now() + "_" + Math.floor(Math.random() * 10000),
+                breed: picked.breed,
+                name: picked.name,
+                dirtKey: picked.dirtKey,
+                dirtLabel: dirtCfg.label,
+                crusts,
+                mudPatches,
+                debris,
+                thorns,
+                scrapes,
+                wetness: 0.35, // increased by water pipe, dried by blow-dryer
+                fluffiness: 0, // 0..1 gained by blow-drying
+                accessoryIndex: 0,
+                blinkTimer: 2.2,
+                isBlinking: false,
+                happyBounce: 0,
+                tailPhase: Math.random() * Math.PI * 2
+            };
+        }
+
+        function showArrivalBadge(pig) {
+            arrivalBadge.textContent = `🐷 ${pig.name} (${pig.breed.name}) arrived!`;
+            arrivalBadge.classList.add("visible");
+            if (state.arrivalTimeout) clearTimeout(state.arrivalTimeout);
+            state.arrivalTimeout = setTimeout(() => {
+                arrivalBadge.classList.remove("visible");
+            }, 2400);
+        }
+
+        function spawnNewPig(forcedBreedId = null, forcedDirtKey = null) {
+            state.pig = createPigInstance(forcedBreedId, forcedDirtKey);
+            state.celebratedComplete = false;
+            pigNameDisplay.textContent = state.pig.name;
+            pigBreedDisplay.textContent = state.pig.breed.name;
+            pigDirtTag.textContent = "• " + state.pig.dirtLabel;
+            updateProgressAndHints();
+            showArrivalBadge(state.pig);
+        }
+
+        /* Compute overall cleanliness & first-aid completion percentage (0..100) */
+        function computeCompletion(pig) {
+            if (!pig) return 0;
+            let totalUnits = 0;
+            let doneUnits = 0;
+
+            for (const c of pig.crusts) {
+                totalUnits += 1;
+                doneUnits += c.washed ? 1 : c.softness * 0.45;
+            }
+            for (const m of pig.mudPatches) {
+                totalUnits += 1;
+                doneUnits += m.cleanliness;
+            }
+            for (const d of pig.debris) {
+                totalUnits += 1;
+                doneUnits += d.removed ? 1 : 0;
+            }
+            for (const t of pig.thorns) {
+                totalUnits += 1;
+                doneUnits += t.pulled ? 1 : 0;
+            }
+            for (const s of pig.scrapes) {
+                totalUnits += 2;
+                doneUnits += (s.sprayed ? 1 : 0) + (s.bandaged ? 1 : 0);
+            }
+
+            // Finish step: dry off / fluff up coat
+            totalUnits += 1;
+            const dryFactor = pig.wetness < 0.2 ? 1 : Math.max(0, 1 - pig.wetness * 0.7);
+            doneUnits += Math.min(1, Math.max(pig.fluffiness, dryFactor));
+
+            if (totalUnits === 0) return 100;
+            const pct = Math.round((doneUnits / totalUnits) * 100);
+            // Snap to 100% only when all tasks are finished
+            if (pct >= 99 && hasRemainingTask(pig)) return 98;
+            return Math.max(0, Math.min(100, pct));
+        }
+
+        function hasRemainingTask(pig) {
+            if (!pig) return false;
+            if (pig.debris.some(d => !d.removed)) return true;
+            if (pig.thorns.some(t => !t.pulled)) return true;
+            if (pig.crusts.some(c => !c.washed)) return true;
+            if (pig.mudPatches.some(m => m.cleanliness < 0.92)) return true;
+            if (pig.scrapes.some(s => !s.sprayed || !s.bandaged)) return true;
+            if (pig.wetness > 0.25 && pig.fluffiness < 0.75) return true;
+            return false;
+        }
+
+        /* Recommended tool logic for smart toolbar pulsing and hint banner */
+        function getRecommendedTool(pig) {
+            if (!pig) return "pipe";
+            if (pig.debris.some(d => !d.removed) || pig.thorns.some(t => !t.pulled)) {
+                return "comb";
+            }
+            if (pig.crusts.some(c => !c.washed && c.softness < 0.95)) {
+                return "sponge";
+            }
+            if (pig.crusts.some(c => !c.washed) || pig.mudPatches.some(m => m.cleanliness < 0.92)) {
+                return "pipe";
+            }
+            if (pig.scrapes.some(s => !s.sprayed)) {
+                return "spray";
+            }
+            if (pig.scrapes.some(s => s.sprayed && !s.bandaged)) {
+                return "bandage";
+            }
+            if (pig.wetness > 0.25 && pig.fluffiness < 0.75) {
+                return "dryer";
+            }
+            return null;
+        }
+
+        function updateProgressAndHints() {
+            const pig = state.pig;
+            const pct = computeCompletion(pig);
+            progressBarFill.style.width = pct + "%";
+            progressText.textContent = pct + "%";
+
+            const isClean = pct >= 100;
+            sendToPenBtn.disabled = !isClean;
+            sendToPenBtn.classList.toggle("send-ready", isClean);
+
+            const rec = getRecommendedTool(pig);
+            document.querySelectorAll(".tool-btn").forEach(btn => {
+                const t = btn.getAttribute("data-tool");
+                btn.classList.toggle("active", t === state.activeTool);
+                btn.classList.toggle("recommended", t === rec);
+            });
+
+            if (isClean) {
+                if (!state.celebratedComplete) {
+                    state.celebratedComplete = true;
+                    pig.happyBounce = 1.0;
+                    audio.playChime([523.25, 659.25, 783.99, 1046.5]);
+                    spawnBurst(pigCenter.x, pigCenter.y - 30 * pigCenter.scale, "sparkle", 24);
+                    spawnBurst(pigCenter.x, pigCenter.y - 50 * pigCenter.scale, "heart", 14);
+                    addFloatingText(pigCenter.x, pigCenter.y - 95 * pigCenter.scale, "Sparkly & Happy! ✨");
+                }
+                hintBanner.textContent = `💖 ${pig.name} is 100% clean! Tap "Send to Pen!" or style with 👑!`;
+            } else if (rec === "comb") {
+                hintBanner.textContent = "🪮 Use Comb/Pick on twigs, leaves & thorns first!";
+            } else if (rec === "sponge") {
+                hintBanner.textContent = "🧼 Scrub hardened mud crusts with the Bubble Sponge!";
+            } else if (rec === "pipe") {
+                hintBanner.textContent = "🚿 Aim the Water Pipe to rinse softened mud & suds!";
+            } else if (rec === "spray") {
+                hintBanner.textContent = "🧴 Mist pink scrapes with Antiseptic Spray first!";
+            } else if (rec === "bandage") {
+                hintBanner.textContent = "🩹 Apply a cute Bandage over misted scrapes!";
+            } else if (rec === "dryer") {
+                hintBanner.textContent = "💨 Use Blow-Dry to fluff up damp fur!";
+            }
+        }
+
+        /* Particle & floating text helpers */
+        function addParticle(x, y, kind, color = "#ff85b3") {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 1.2 + Math.random() * 3.4;
+            state.particles.push({
+                x,
+                y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - (kind === "bubble" || kind === "heart" ? 1.4 : 0.4),
+                size: kind === "bubble" ? 5 + Math.random() * 7 : 6 + Math.random() * 5,
+                alpha: 1,
+                life: 0,
+                maxLife: 28 + Math.random() * 22,
+                kind,
+                color
+            });
+        }
+
+        function spawnBurst(x, y, kind, count = 10) {
+            for (let i = 0; i < count; i++) {
+                addParticle(x, y, kind);
+            }
+        }
+
+        function addFloatingText(x, y, text) {
+            state.floatingTexts.push({
+                x,
+                y,
+                text,
+                alpha: 1,
+                vy: -0.9,
+                life: 0,
+                maxLife: 55
+            });
+        }
+
+        /* Convert canvas point to normalized pig body space */
+        function toPigLocal(px, py) {
+            const s = pigCenter.scale;
+            const baseR = 96 * s;
+            return {
+                dx: (px - pigCenter.x) / baseR,
+                dy: (py - (pigCenter.y - 12 * s)) / baseR
+            };
+        }
+
+        function toCanvasFromLocal(dx, dy) {
+            const s = pigCenter.scale;
+            const baseR = 96 * s;
+            return {
+                x: pigCenter.x + dx * baseR,
+                y: (pigCenter.y - 12 * s) + dy * baseR
+            };
+        }
+
+        /* Apply active tool interactions at pointer position */
+        function applyActiveToolAt(px, py, dt) {
+            if (state.view !== "spa" || !state.pig) return;
+            const pig = state.pig;
+            const loc = toPigLocal(px, py);
+            const tool = state.activeTool;
+
+            if (tool === "comb") {
+                let changed = false;
+                for (const d of pig.debris) {
+                    if (!d.removed && Math.hypot(loc.dx - d.dx, loc.dy - d.dy) < 0.34) {
+                        d.removed = true;
+                        changed = true;
+                        pig.happyBounce = Math.max(pig.happyBounce, 0.55);
+                        audio.playPop(620);
+                        spawnBurst(px, py, "sparkle", 8);
+                        addFloatingText(px, py - 12, d.kind === "twig" ? "Twig picked! 🌿" : "Leaf off! 🍃");
+                    }
+                }
+                for (const t of pig.thorns) {
+                    if (!t.pulled && Math.hypot(loc.dx - t.dx, loc.dy - t.dy) < 0.34) {
+                        t.pulled = true;
+                        changed = true;
+                        pig.happyBounce = Math.max(pig.happyBounce, 0.65);
+                        audio.playPop(740);
+                        spawnBurst(px, py, "heart", 8);
+                        addFloatingText(px, py - 12, "Thorn out! ✨");
+                    }
+                }
+                if (changed) updateProgressAndHints();
+            } else if (tool === "sponge") {
+                let scrubbed = false;
+                for (const c of pig.crusts) {
+                    if (!c.washed && Math.hypot(loc.dx - c.dx, loc.dy - c.dy) < 0.42) {
+                        c.softness = Math.min(1, c.softness + dt * 1.45);
+                        scrubbed = true;
+                        if (Math.random() < 0.45) addParticle(px, py, "bubble", "#ffffff");
+                    }
+                }
+                // Extra foam puffs anywhere on pig body
+                if (Math.hypot(loc.dx, loc.dy * 0.9) < 1.15 && Math.random() < 0.55) {
+                    addParticle(px, py, "bubble", Math.random() < 0.5 ? "#ffffff" : "#ffd6e7");
+                    scrubbed = true;
+                }
+                if (scrubbed) {
+                    audio.playScrubTick();
+                    updateProgressAndHints();
+                }
+            } else if (tool === "pipe") {
+                // Spray water droplets toward target
+                for (let i = 0; i < 3; i++) {
+                    const spread = 14;
+                    state.particles.push({
+                        x: px + (Math.random() - 0.5) * spread,
+                        y: py + (Math.random() - 0.5) * spread,
+                        vx: (Math.random() - 0.5) * 2.4,
+                        vy: 1.5 + Math.random() * 2.5,
+                        size: 4 + Math.random() * 3.5,
+                        alpha: 0.9,
+                        life: 0,
+                        maxLife: 18 + Math.random() * 10,
+                        kind: "water",
+                        color: "#7dd3fc"
+                    });
+                }
+                audio.playWaterTick();
+
+                let rinsed = false;
+                for (const c of pig.crusts) {
+                    if (!c.washed && Math.hypot(loc.dx - c.dx, loc.dy - c.dy) < 0.44) {
+                        // Softened crusts rinse quickly; unsoftened crusts rinse slowly
+                        const rate = c.softness >= 0.55 ? 1.55 : 0.35;
+                        c.softness = Math.min(1, c.softness + rate * dt);
+                        if (c.softness >= 1) {
+                            c.washed = true;
+                            pig.happyBounce = Math.max(pig.happyBounce, 0.5);
+                            spawnBurst(px, py, "bubble", 7);
+                        }
+                        rinsed = true;
+                    }
+                }
+                for (const m of pig.mudPatches) {
+                    if (m.cleanliness < 1 && Math.hypot(loc.dx - m.dx, loc.dy - m.dy) < 0.46) {
+                        m.cleanliness = Math.min(1, m.cleanliness + dt * 1.45);
+                        rinsed = true;
+                    }
+                }
+                if (Math.hypot(loc.dx, loc.dy) < 1.2) {
+                    pig.wetness = Math.min(1, pig.wetness + dt * 0.75);
+                }
+                if (rinsed) updateProgressAndHints();
+            } else if (tool === "spray") {
+                if (Math.random() < 0.5) {
+                    addParticle(px, py, "mist", "#d8b4fe");
+                    audio.playScrubTick();
+                }
+                for (const s of pig.scrapes) {
+                    if (!s.sprayed && Math.hypot(loc.dx - s.dx, loc.dy - s.dy) < 0.36) {
+                        s.sprayed = true;
+                        pig.happyBounce = Math.max(pig.happyBounce, 0.55);
+                        audio.playPop(680);
+                        spawnBurst(px, py, "mist", 9);
+                        addFloatingText(px, py - 14, "Soothed! 💜");
+                        updateProgressAndHints();
+                    }
+                }
+            } else if (tool === "bandage") {
+                for (const s of pig.scrapes) {
+                    if (!s.bandaged && Math.hypot(loc.dx - s.dx, loc.dy - s.dy) < 0.38) {
+                        if (!s.sprayed) {
+                            addFloatingText(px, py - 14, "Spray antiseptic first! 🧴");
+                            audio.playClick();
+                        } else {
+                            s.bandaged = true;
+                            pig.happyBounce = Math.max(pig.happyBounce, 0.7);
+                            audio.playPop(820);
+                            spawnBurst(px, py, "heart", 9);
+                            addFloatingText(px, py - 14, "Bandaged! 🩹");
+                            updateProgressAndHints();
+                        }
+                    }
+                }
+            } else if (tool === "dryer") {
+                if (Math.random() < 0.5) {
+                    addParticle(px, py, "sparkle", "#fde047");
+                    audio.playScrubTick();
+                }
+                if (Math.hypot(loc.dx, loc.dy) < 1.25) {
+                    pig.wetness = Math.max(0, pig.wetness - dt * 1.15);
+                    pig.fluffiness = Math.min(1, pig.fluffiness + dt * 0.95);
+                    updateProgressAndHints();
+                }
+            }
+        }
+
+        function handleTapAction(px, py) {
+            if (state.view !== "spa" || !state.pig) return;
+            const pig = state.pig;
+
+            if (state.activeTool === "crown") {
+                pig.accessoryIndex = (pig.accessoryIndex + 1) % ACCESSORIES.length;
+                const acc = ACCESSORIES[pig.accessoryIndex];
+                pig.happyBounce = 0.75;
+                audio.playPop(760);
+                spawnBurst(px, py, "sparkle", 10);
+                addFloatingText(pigCenter.x, pigCenter.y - 115 * pigCenter.scale, `${acc.icon} ${acc.label}!`);
+                return;
+            }
+
+            // Tapping the pig playfully makes her oink & bounce
+            const loc = toPigLocal(px, py);
+            if (Math.hypot(loc.dx, loc.dy) < 0.95) {
+                pig.happyBounce = Math.max(pig.happyBounce, 0.55);
+                audio.playOink();
+                spawnBurst(px, py, "heart", 4);
+            }
+        }
+
+        /* Piggy Pen persistence & rendering */
+        function loadPenPigs() {
+            try {
+                const raw = storage.get(PEN_STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed
+                    .filter(item => item && item.breedId && item.name)
+                    .map((item, idx) => {
+                        const breed = PIG_BREEDS.find(b => b.id === item.breedId) || PIG_BREEDS[0];
+                        return {
+                            id: item.id || ("pen_" + Date.now() + "_" + idx),
+                            breedId: breed.id,
+                            breed,
+                            name: String(item.name).slice(0, 24),
+                            accessoryIndex: Number.isFinite(item.accessoryIndex) ? item.accessoryIndex % ACCESSORIES.length : 0,
+                            nx: typeof item.nx === "number" ? item.nx : (0.22 + ((idx * 0.17) % 0.56)),
+                            ny: typeof item.ny === "number" ? item.ny : (0.64 + ((idx % 3) * 0.08)),
+                            vx: (Math.random() < 0.5 ? -1 : 1) * (0.025 + Math.random() * 0.025),
+                            bounce: 0,
+                            tailPhase: Math.random() * Math.PI * 2
+                        };
+                    });
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function savePenPigs() {
+            const serializable = penState.pigs.map(p => ({
+                id: p.id,
+                breedId: p.breed.id,
+                name: p.name,
+                accessoryIndex: p.accessoryIndex,
+                nx: p.nx,
+                ny: p.ny
+            }));
+            storage.set(PEN_STORAGE_KEY, JSON.stringify(serializable));
+            penCountEl.textContent = String(penState.pigs.length);
+        }
+
+        function sendCurrentPigToPen() {
+            if (!state.pig || computeCompletion(state.pig) < 100) return;
+            audio.resume();
+            audio.playChime([659.25, 783.99, 1046.5]);
+
+            const idx = penState.pigs.length;
+            penState.pigs.push({
+                id: state.pig.id,
+                breedId: state.pig.breed.id,
+                breed: state.pig.breed,
+                name: state.pig.name,
+                accessoryIndex: state.pig.accessoryIndex,
+                nx: 0.22 + ((idx * 0.17) % 0.56),
+                ny: 0.64 + ((idx % 3) * 0.08),
+                vx: (Math.random() < 0.5 ? -1 : 1) * 0.03,
+                bounce: 0.9,
+                tailPhase: Math.random() * Math.PI * 2
+            });
+            savePenPigs();
+            switchView("pen");
+            spawnBurst(viewW * 0.5, viewH * 0.65, "heart", 18);
+            addFloatingText(viewW * 0.5, viewH * 0.45, `${state.pig.name} moved into the Pen! 🏡`);
+            spawnNewPig();
+        }
+
+        function dropTreat(emoji) {
+            audio.resume();
+            audio.playPop(540);
+            penState.treats.push({
+                emoji,
+                x: viewW * (0.2 + Math.random() * 0.6),
+                y: 30,
+                vy: 1.5,
+                targetY: viewH * (0.64 + Math.random() * 0.22),
+                eaten: false
+            });
+        }
+
+        function clearPenPigs() {
+            audio.resume();
+            audio.playClick();
+            penState.pigs = [];
+            penState.treats = [];
+            storage.remove(PEN_STORAGE_KEY);
+            penCountEl.textContent = "0";
+            addFloatingText(viewW * 0.5, viewH * 0.5, "Pen tidied up! 🧹");
+        }
+
+        function switchView(nextView) {
+            state.view = nextView;
+            const isSpa = nextView === "spa";
+            tabSpa.classList.toggle("active", isSpa);
+            tabSpa.setAttribute("aria-selected", String(isSpa));
+            tabPen.classList.toggle("active", !isSpa);
+            tabPen.setAttribute("aria-selected", String(!isSpa));
+
+            spaToolbar.classList.toggle("hidden-bar", !isSpa);
+            penControls.classList.toggle("active", !isSpa);
+            hintBanner.style.display = isSpa ? "block" : "none";
+            if (!isSpa) {
+                arrivalBadge.classList.remove("visible");
+            }
+        }
+
+        /* Drawing routines */
+        function drawBackground() {
+            const theme = SCENE_THEMES[state.scene] || SCENE_THEMES.garden;
+            const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+            grad.addColorStop(0, theme.skyTop);
+            grad.addColorStop(1, theme.skyBottom);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, viewW, viewH);
+
+            // Soft pastel sun & clouds
+            ctx.save();
+            ctx.fillStyle = "rgba(255, 243, 176, 0.78)";
+            ctx.beginPath();
+            ctx.arc(viewW * 0.85, viewH * 0.16, Math.min(viewW, viewH) * 0.08, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Rolling pastel hills
+            ctx.fillStyle = theme.hillBack;
+            ctx.beginPath();
+            ctx.moveTo(0, viewH * 0.72);
+            ctx.quadraticCurveTo(viewW * 0.28, viewH * 0.56, viewW * 0.58, viewH * 0.7);
+            ctx.quadraticCurveTo(viewW * 0.82, viewH * 0.8, viewW, viewH * 0.65);
+            ctx.lineTo(viewW, viewH);
+            ctx.lineTo(0, viewH);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = theme.hillFront;
+            ctx.beginPath();
+            ctx.moveTo(0, viewH * 0.78);
+            ctx.quadraticCurveTo(viewW * 0.45, viewH * 0.68, viewW, viewH * 0.77);
+            ctx.lineTo(viewW, viewH);
+            ctx.lineTo(0, viewH);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cute corner accents
+            ctx.font = Math.round(18 * pigCenter.scale) + "px sans-serif";
+            ctx.fillText(theme.accentEmoji, 16, viewH - 18);
+            ctx.fillText("🌸", viewW - 34, viewH - 18);
+            ctx.restore();
+        }
+
+        function drawAccessory(accId, cx, topY, scale) {
+            if (!accId || accId === "none") return;
+            ctx.save();
+            ctx.translate(cx, topY);
+            ctx.scale(scale, scale);
+
+            if (accId === "bow") {
+                ctx.fillStyle = "#ff4d8d";
+                ctx.beginPath();
+                ctx.ellipse(-18, 0, 15, 10, -0.3, 0, Math.PI * 2);
+                ctx.ellipse(18, 0, 15, 10, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#ff85b3";
+                ctx.beginPath();
+                ctx.arc(0, 0, 7, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (accId === "crown_flower") {
+                const colors = ["#ff85b3", "#fde047", "#c084fc", "#6ee7b7"];
+                for (let i = -2; i <= 2; i++) {
+                    ctx.fillStyle = colors[Math.abs(i) % colors.length];
+                    ctx.beginPath();
+                    ctx.arc(i * 13, -Math.abs(i) * 2, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "#fffbeb";
+                    ctx.beginPath();
+                    ctx.arc(i * 13, -Math.abs(i) * 2, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (accId === "tiara") {
+                ctx.fillStyle = "#fcd34d";
+                ctx.strokeStyle = "#f59e0b";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-22, 6);
+                ctx.lineTo(-18, -14);
+                ctx.lineTo(-6, -2);
+                ctx.lineTo(0, -18);
+                ctx.lineTo(6, -2);
+                ctx.lineTo(18, -14);
+                ctx.lineTo(22, 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (accId === "pearls") {
+                for (let i = -4; i <= 4; i++) {
+                    ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#fce7f3";
+                    ctx.strokeStyle = "#f9a8d4";
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(i * 9, 76 + Math.abs(i) * 1.4, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            } else if (accId === "sunhat") {
+                ctx.fillStyle = "#fde68a";
+                ctx.strokeStyle = "#f59e0b";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(0, 2, 38, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, -4, 20, Math.PI, 0);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = "#ff6fa5";
+                ctx.fillRect(-20, -5, 40, 5);
+            } else if (accId === "butterfly") {
+                ctx.fillStyle = "#c084fc";
+                ctx.beginPath();
+                ctx.ellipse(-10, -4, 10, 7, -0.4, 0, Math.PI * 2);
+                ctx.ellipse(10, -4, 10, 7, 0.4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#ff85b3";
+                ctx.beginPath();
+                ctx.ellipse(-8, 4, 7, 5, 0.3, 0, Math.PI * 2);
+                ctx.ellipse(8, 4, 7, 5, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawPig(pig, cx, cy, scale, isPenMini = false, facing = 1) {
+            const breed = pig.breed || PIG_BREEDS[0];
+            const bounceOffset = Math.sin((pig.happyBounce || 0) * Math.PI) * 16 * scale;
+            const idleBob = Math.sin(state.time * 3 + (pig.tailPhase || 0)) * 2.5 * scale;
+            const yBase = cy - bounceOffset + idleBob;
+
+            ctx.save();
+            ctx.translate(cx, yBase);
+            ctx.scale(scale * facing, scale);
+
+            // Ground shadow
+            ctx.fillStyle = "rgba(89, 38, 67, 0.14)";
+            ctx.beginPath();
+            ctx.ellipse(0, 76, 86, 16, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Curly tail on back-left
+            const wag = Math.sin(state.time * 7 + (pig.tailPhase || 0)) * 0.25;
+            ctx.save();
+            ctx.translate(-74, 6);
+            ctx.rotate(wag);
+            ctx.strokeStyle = breed.coatShade;
+            ctx.lineWidth = 5;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-16, -12, -22, 10, -10, 14);
+            ctx.stroke();
+            ctx.restore();
+
+            // Four stubby legs & socks
+            const legPositions = [-46, -22, 24, 48];
+            legPositions.forEach((lx, idx) => {
+                const step = isPenMini ? Math.sin(state.time * 8 + idx) * 3 : 0;
+                ctx.fillStyle = breed.coatShade;
+                ctx.beginPath();
+                ctx.roundRect(lx - 9, 44 + step, 18, 28, 8);
+                ctx.fill();
+
+                ctx.fillStyle = breed.sockColor;
+                ctx.beginPath();
+                ctx.roundRect(lx - 9, 60 + step, 18, 12, 6);
+                ctx.fill();
+            });
+
+            // Main rounded pig body
+            ctx.fillStyle = breed.coat;
+            ctx.strokeStyle = breed.coatShade;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, 12, 78, 56, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Breed pattern details
+            if (breed.hasSaddle) {
+                ctx.fillStyle = "#fff8fb";
+                ctx.beginPath();
+                ctx.roundRect(-24, -43, 48, 64, 14);
+                ctx.fill();
+            }
+            if (breed.hasSpots) {
+                ctx.fillStyle = "rgba(232, 121, 155, 0.35)";
+                ctx.beginPath();
+                ctx.arc(-32, 4, 12, 0, Math.PI * 2);
+                ctx.arc(16, 22, 10, 0, Math.PI * 2);
+                ctx.arc(-8, -22, 9, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Head & face
+            ctx.fillStyle = breed.coat;
+            ctx.strokeStyle = breed.coatShade;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(26, -28, 48, 42, 0.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Chin wattles for Kunekune
+            if (breed.hasWattles) {
+                ctx.fillStyle = breed.snout;
+                ctx.beginPath();
+                ctx.ellipse(18, 12, 6, 10, 0.2, 0, Math.PI * 2);
+                ctx.ellipse(36, 14, 6, 10, -0.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Fluffy tuft on top of head
+            if (breed.hasTuft) {
+                ctx.fillStyle = "#fff7ed";
+                ctx.beginPath();
+                ctx.arc(18, -69, 9, 0, Math.PI * 2);
+                ctx.arc(28, -72, 10, 0, Math.PI * 2);
+                ctx.arc(37, -68, 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Ears (perky or floppy)
+            const earTilt = Math.sin(state.time * 4 + (pig.tailPhase || 0)) * 0.08;
+            ctx.save();
+            ctx.translate(4, -56);
+            ctx.rotate((breed.earStyle === "floppy" ? 0.65 : -0.35) + earTilt);
+            ctx.fillStyle = breed.coatShade;
+            ctx.beginPath();
+            ctx.ellipse(0, -10, 13, 20, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(42, -58);
+            ctx.rotate((breed.earStyle === "floppy" ? 0.85 : 0.25) - earTilt);
+            ctx.fillStyle = breed.coatShade;
+            ctx.beginPath();
+            ctx.ellipse(0, -10, 13, 20, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Cute snout
+            ctx.fillStyle = breed.snout;
+            ctx.strokeStyle = breed.coatShade;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(54, -20, 19, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#8c3b5c";
+            ctx.beginPath();
+            ctx.ellipse(49, -20, 3.5, 5.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(60, -20, 3.5, 5.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Eyes & rosy cheeks
+            ctx.fillStyle = "rgba(255, 111, 165, 0.45)";
+            ctx.beginPath();
+            ctx.ellipse(18, -17, 10, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#2d1424";
+            if (pig.isBlinking) {
+                ctx.strokeStyle = "#2d1424";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(22, -32);
+                ctx.lineTo(32, -32);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.arc(27, -32, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(25, -34, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Happy smile
+            ctx.strokeStyle = "#5c2b47";
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.arc(36, -12, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+
+            // Dirt, debris, thorns & first-aid scrapes when in spa view
+            if (!isPenMini) {
+                const baseR = 96;
+
+                // Liquid mud patches
+                for (const m of pig.mudPatches) {
+                    if (m.cleanliness >= 1) continue;
+                    const alpha = (1 - m.cleanliness) * 0.82;
+                    ctx.fillStyle = `rgba(139, 94, 60, ${alpha.toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(m.dx * baseR, m.dy * baseR, m.r * (1 - m.cleanliness * 0.35), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Hardened mud crusts (turn into soapy suds as softened)
+                for (const c of pig.crusts) {
+                    if (c.washed) continue;
+                    const mx = c.dx * baseR;
+                    const my = c.dy * baseR;
+                    if (c.softness > 0.25) {
+                        ctx.fillStyle = `rgba(255, 255, 255, ${(0.55 + c.softness * 0.35).toFixed(2)})`;
+                        ctx.beginPath();
+                        ctx.arc(mx, my, c.rx * 0.65, 0, Math.PI * 2);
+                        ctx.arc(mx + 10, my - 5, c.rx * 0.45, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    const crustAlpha = Math.max(0.15, 1 - c.softness);
+                    ctx.fillStyle = `rgba(110, 68, 38, ${crustAlpha.toFixed(2)})`;
+                    ctx.strokeStyle = `rgba(74, 42, 20, ${crustAlpha.toFixed(2)})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(mx, my, c.rx * 0.62, c.ry * 0.62, 0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Twigs, leaves & burrs
+                for (const d of pig.debris) {
+                    if (d.removed) continue;
+                    ctx.save();
+                    ctx.translate(d.dx * baseR, d.dy * baseR);
+                    ctx.rotate(d.angle);
+                    if (d.kind === "twig") {
+                        ctx.strokeStyle = "#78350f";
+                        ctx.lineWidth = 4;
+                        ctx.lineCap = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(-14, 0);
+                        ctx.lineTo(14, 0);
+                        ctx.moveTo(2, 0);
+                        ctx.lineTo(9, -8);
+                        ctx.stroke();
+                    } else if (d.kind === "leaf") {
+                        ctx.fillStyle = "#4ade80";
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, 12, 6, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = "#a16207";
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                // Rose thorns / splinters
+                for (const t of pig.thorns) {
+                    if (t.pulled) continue;
+                    ctx.save();
+                    ctx.translate(t.dx * baseR, t.dy * baseR);
+                    ctx.rotate(t.angle);
+                    ctx.fillStyle = "#be123c";
+                    ctx.beginPath();
+                    ctx.moveTo(-4, 0);
+                    ctx.lineTo(14, -3);
+                    ctx.lineTo(-4, 4);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Pink scrapes & applied bandages
+                for (const s of pig.scrapes) {
+                    const sx = s.dx * baseR;
+                    const sy = s.dy * baseR;
+                    if (!s.bandaged) {
+                        ctx.fillStyle = s.sprayed ? "rgba(192, 132, 252, 0.45)" : "rgba(244, 63, 94, 0.72)";
+                        ctx.beginPath();
+                        ctx.ellipse(sx, sy, 10, 6, 0.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = s.shape === "heart" ? "#ff6fa5" : "#fcd34d";
+                        ctx.strokeStyle = "#ffffff";
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.roundRect(sx - 13, sy - 7, 26, 14, 6);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = "#ffffff";
+                        ctx.font = "10px sans-serif";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(s.shape === "heart" ? "♥" : "★", sx, sy + 0.5);
+                    }
+                }
+            }
+
+            // Wet sheen or fluffy sparkle aura
+            if (pig.wetness > 0.25 && !isPenMini) {
+                ctx.strokeStyle = `rgba(125, 211, 252, ${(pig.wetness * 0.45).toFixed(2)})`;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.ellipse(0, 12, 81, 59, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+
+            // Draw accessory above head
+            const acc = ACCESSORIES[pig.accessoryIndex || 0];
+            if (acc && acc.id !== "none") {
+                const accX = cx + (acc.id === "pearls" ? 8 * scale : 24 * scale * facing);
+                const accY = yBase - (acc.id === "pearls" ? 0 : 72 * scale);
+                drawAccessory(acc.id, accX, accY, scale);
+            }
+
+            // Name tag in Piggy Pen
+            if (isPenMini) {
+                ctx.save();
+                ctx.font = "bold 12px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+                ctx.beginPath();
+                ctx.roundRect(cx - 38, yBase + 78 * scale, 76, 18, 9);
+                ctx.fill();
+                ctx.fillStyle = "#592643";
+                ctx.fillText(pig.name, cx, yBase + 90 * scale);
+                ctx.restore();
+            }
+        }
+
+        /* Draw interactive curved Water Pipe hose aimed toward pointer in Spa view */
+        function drawActiveToolCursor() {
+            if (state.view !== "spa" || !state.pointer.active) return;
+            const px = state.pointer.x;
+            const py = state.pointer.y;
+
+            if (state.activeTool === "pipe") {
+                const startX = Math.max(28, viewW * 0.14);
+                const startY = Math.max(70, viewH * 0.24);
+                const ctrlX = (startX + px) * 0.5;
+                const ctrlY = Math.min(startY, py) - 55;
+
+                ctx.save();
+                ctx.strokeStyle = "#38bdf8";
+                ctx.lineWidth = 10;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.quadraticCurveTo(ctrlX, ctrlY, px - 14, py - 14);
+                ctx.stroke();
+
+                ctx.strokeStyle = "#bae6fd";
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.quadraticCurveTo(ctrlX, ctrlY, px - 14, py - 14);
+                ctx.stroke();
+
+                ctx.fillStyle = "#0284c7";
+                ctx.beginPath();
+                ctx.arc(px - 10, py - 10, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            } else {
+                const iconMap = {
+                    comb: "🪮",
+                    sponge: "🧼",
+                    spray: "🧴",
+                    bandage: "🩹",
+                    dryer: "💨",
+                    crown: "👑"
+                };
+                const icon = iconMap[state.activeTool] || "✨";
+                ctx.save();
+                ctx.font = "26px sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(icon, px, py);
+                ctx.restore();
+            }
+        }
+
+        function updateAndDrawPen(dt) {
+            // Update treats & check if a pig eats one
+            for (let i = penState.treats.length - 1; i >= 0; i--) {
+                const tr = penState.treats[i];
+                if (tr.y < tr.targetY) {
+                    tr.y = Math.min(tr.targetY, tr.y + tr.vy * 60 * dt);
+                }
+                for (const p of penState.pigs) {
+                    const px = p.nx * viewW;
+                    const py = p.ny * viewH;
+                    if (Math.hypot(px - tr.x, py - tr.y) < 58) {
+                        p.happyBounce = 0.85;
+                        audio.playPop(700);
+                        spawnBurst(tr.x, tr.y - 12, "heart", 8);
+                        addFloatingText(tr.x, tr.y - 24, "Yummy! 💖");
+                        penState.treats.splice(i, 1);
+                        break;
+                    }
+                }
+            }
+
+            // Draw treats
+            ctx.save();
+            ctx.font = "24px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            for (const tr of penState.treats) {
+                ctx.fillText(tr.emoji, tr.x, tr.y);
+            }
+            ctx.restore();
+
+            // Roam and render pigs in the pen
+            const miniScale = Math.max(0.45, Math.min(0.75, pigCenter.scale * 0.62));
+            for (const p of penState.pigs) {
+                p.nx += p.vx * dt;
+                if (p.nx < 0.14) {
+                    p.nx = 0.14;
+                    p.vx = Math.abs(p.vx);
+                } else if (p.nx > 0.86) {
+                    p.nx = 0.86;
+                    p.vx = -Math.abs(p.vx);
+                }
+                if (p.happyBounce > 0) {
+                    p.happyBounce = Math.max(0, p.happyBounce - dt * 1.6);
+                }
+                const facing = p.vx >= 0 ? 1 : -1;
+                drawPig(p, p.nx * viewW, p.ny * viewH, miniScale, true, facing);
+            }
+        }
+
+        function updateAndDrawParticles(dt) {
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const pt = state.particles[i];
+                pt.life += dt * 60;
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                if (pt.kind === "water") pt.vy += 0.12;
+                pt.alpha = Math.max(0, 1 - pt.life / pt.maxLife);
+
+                if (pt.life >= pt.maxLife) {
+                    state.particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = pt.alpha;
+                if (pt.kind === "bubble") {
+                    ctx.fillStyle = pt.color;
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (pt.kind === "water") {
+                    ctx.fillStyle = "#38bdf8";
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, pt.size * 0.65, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (pt.kind === "mist") {
+                    ctx.fillStyle = "rgba(192, 132, 252, 0.55)";
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, pt.size * 0.85, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.font = Math.round(pt.size * 2) + "px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(pt.kind === "heart" ? "💖" : "✨", pt.x, pt.y);
+                }
+                ctx.restore();
+            }
+
+            for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = state.floatingTexts[i];
+                ft.life += dt * 60;
+                ft.y += ft.vy;
+                ft.alpha = Math.max(0, 1 - ft.life / ft.maxLife);
+                if (ft.life >= ft.maxLife) {
+                    state.floatingTexts.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = ft.alpha;
+                ctx.font = "bold 14px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillStyle = "#9d174d";
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+        }
+
+        /* Main animation loop */
+        let lastFrameTime = performance.now();
+        function frame(now) {
+            try {
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+                lastFrameTime = now;
+                state.time += dt;
+
+                drawBackground();
+
+                if (state.view === "spa" && state.pig) {
+                    const pig = state.pig;
+                    pig.blinkTimer -= dt;
+                    if (pig.blinkTimer <= 0) {
+                        pig.isBlinking = !pig.isBlinking;
+                        pig.blinkTimer = pig.isBlinking ? 0.14 : (2.1 + Math.random() * 2.2);
+                    }
+                    if (pig.happyBounce > 0) {
+                        pig.happyBounce = Math.max(0, pig.happyBounce - dt * 1.4);
+                    }
+                    if (state.pointer.down) {
+                        applyActiveToolAt(state.pointer.x, state.pointer.y, dt);
+                    }
+                    drawPig(pig, pigCenter.x, pigCenter.y, pigCenter.scale, false, 1);
+                    drawActiveToolCursor();
+                } else {
+                    updateAndDrawPen(dt);
+                }
+
+                updateAndDrawParticles(dt);
+            } catch (err) {
+                showErrorBanner(err && err.message ? err.message : "Render error");
+            }
+            requestAnimationFrame(frame);
+        }
+
+        /* Pointer & UI event wiring */
+        function getCanvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener("pointerdown", function (e) {
+            audio.resume();
+            const pt = getCanvasCoords(e.clientX, e.clientY);
+            state.pointer.x = pt.x;
+            state.pointer.y = pt.y;
+            state.pointer.prevX = pt.x;
+            state.pointer.prevY = pt.y;
+            state.pointer.active = true;
+            state.pointer.down = true;
+
+            if (state.view === "pen") {
+                for (const p of penState.pigs) {
+                    const px = p.nx * viewW;
+                    const py = p.ny * viewH;
+                    if (Math.hypot(pt.x - px, pt.y - py) < 56) {
+                        p.happyBounce = 0.85;
+                        audio.playOink();
+                        spawnBurst(px, py - 20, "heart", 6);
+                        addFloatingText(px, py - 38, `${p.name} loves pets! 💕`);
+                        break;
+                    }
+                }
+            } else {
+                handleTapAction(pt.x, pt.y);
+                applyActiveToolAt(pt.x, pt.y, 0.04);
+            }
+        });
+
+        canvas.addEventListener("pointermove", function (e) {
+            const pt = getCanvasCoords(e.clientX, e.clientY);
+            state.pointer.prevX = state.pointer.x;
+            state.pointer.prevY = state.pointer.y;
+            state.pointer.x = pt.x;
+            state.pointer.y = pt.y;
+            state.pointer.active = true;
+        });
+
+        function releasePointer() {
+            state.pointer.down = false;
+        }
+
+        canvas.addEventListener("pointerup", releasePointer);
+        canvas.addEventListener("pointercancel", releasePointer);
+        canvas.addEventListener("pointerleave", function () {
+            state.pointer.down = false;
+            state.pointer.active = false;
+        });
+
+        document.querySelectorAll(".tool-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                audio.resume();
+                audio.playClick();
+                state.activeTool = btn.getAttribute("data-tool") || "pipe";
+                updateProgressAndHints();
+            });
+        });
+
+        tabSpa.addEventListener("click", () => {
+            audio.resume();
+            audio.playClick();
+            switchView("spa");
+        });
+
+        tabPen.addEventListener("click", () => {
+            audio.resume();
+            audio.playClick();
+            switchView("pen");
+        });
+
+        sceneSelect.addEventListener("change", function () {
+            audio.resume();
+            audio.playClick();
+            state.scene = sceneSelect.value;
+            if (state.scene === "bramble" && state.pig) {
+                // Ensure at least one thorn or scrape in Bramble scene for clinic play
+                if (state.pig.thorns.length === 0 && state.pig.scrapes.length === 0) {
+                    state.pig.thorns.push({ dx: 0.15, dy: -0.1, angle: 0.4, pulled: false });
+                    state.pig.scrapes.push({ dx: -0.2, dy: 0.15, sprayed: false, bandaged: false, shape: "heart" });
+                    updateProgressAndHints();
+                }
+            }
+        });
+
+        sendToPenBtn.addEventListener("click", sendCurrentPigToPen);
+
+        nextPigBtn.addEventListener("click", function () {
+            audio.resume();
+            audio.playClick();
+            spawnNewPig();
+        });
+
+        muteBtn.addEventListener("click", function () {
+            const isMuted = audio.toggleMute();
+            muteBtn.textContent = isMuted ? "🔇" : "🔊";
+        });
+
+        dropStrawberryBtn.addEventListener("click", () => dropTreat("🍓"));
+        dropAppleBtn.addEventListener("click", () => dropTreat("🍎"));
+        clearPenBtn.addEventListener("click", clearPenPigs);
+
+        window.addEventListener("resize", resizeCanvas);
+        if (typeof ResizeObserver !== "undefined") {
+            const ro = new ResizeObserver(resizeCanvas);
+            ro.observe(container);
+        }
+
+        /* Initialize game cleanly */
+        resizeCanvas();
+        penState.pigs = loadPenPigs();
+        penCountEl.textContent = String(penState.pigs.length);
+        spawnNewPig();
+        requestAnimationFrame(frame);
+    </script>
+</body>
+</html>

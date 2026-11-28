@@ -10,14 +10,16 @@
 
     <!-- 游戏卡片网格 -->
     <section class="games-grid container">
-      <RouterLink
+      <a
         v-for="game in games"
         :key="game.id"
-        :to="game.online ? game.path : '#'"
+        :href="game.online ? game.path : undefined"
         class="game-card"
         :class="{ 'game-offline': !game.online }"
         :style="{ '--accent': game.color }"
-        @click.prevent="!game.online && $event.preventDefault()"
+        :target="game.external ? '_blank' : undefined"
+        :rel="game.external ? 'noopener noreferrer' : undefined"
+        @click="!game.online && $event.preventDefault()"
       >
         <span class="game-icon">{{ game.icon }}</span>
         <div class="game-info">
@@ -28,7 +30,7 @@
           <p class="game-desc">{{ t(game.desc) }}</p>
         </div>
         <span v-if="!game.online" class="game-badge">{{ t('games.coming') }}</span>
-      </RouterLink>
+      </a>
 
       <p v-if="games.length === 0" class="empty-hint">{{ t('games.empty') }}</p>
     </section>
@@ -36,7 +38,6 @@
 </template>
 
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { games } from '@/data/games'
 
@@ -109,6 +110,9 @@ const { t } = useI18n()
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
 }
 
 .game-card::before {

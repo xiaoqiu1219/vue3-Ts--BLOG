@@ -117,6 +117,8 @@ export default {
     whackMoleDesc: 'Moles pop up randomly — smack them fast! A 20-second countdown to beat your best.',
     guessNumber: 'Guess the Number',
     guessNumberDesc: 'The system picks a random number — guess it within limited attempts.',
+    sparklePiggySpa: 'Sparkle Piggy Spa',
+    sparklePiggySpaDesc: 'Comb, rinse, bandage and style the adorable piggy until she sparkles!',
     diff: {
       easy: 'Easy',
       medium: 'Medium',

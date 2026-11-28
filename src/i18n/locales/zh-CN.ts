@@ -117,6 +117,8 @@ export default {
     whackMoleDesc: '地鼠随机冒出，眼疾手快锤爆它们！20 秒倒计时挑战最高分',
     guessNumber: '猜数字',
     guessNumberDesc: '系统随机生成一个数字，在有限次数内猜对它',
+    sparklePiggySpa: '猪猪洗澡',
+    sparklePiggySpaDesc: '给可爱的小猪梳毛、冲洗、包扎，打扮得闪闪亮亮！',
     diff: {
       easy: '简单',
       medium: '中等',
