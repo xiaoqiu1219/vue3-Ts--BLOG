@@ -3,19 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sparkle Piggy Spa &amp; Sanctuary ✨🐷</title>
+    <title>Sparkle Piggy Spa &amp; Sanctuary 3D ✨🐷</title>
     <style>
-        /* Pastel theme design tokens and full-viewport layout */
         :root {
-            --blush-bg: #fff1f7;
-            --blush-soft: #ffe0ed;
             --rose-accent: #ff6fa5;
             --rose-deep: #d63b78;
-            --lavender-soft: #f3e8ff;
             --lavender-accent: #b779f4;
-            --mint-soft: #e6fcf5;
             --mint-accent: #38c9a8;
-            --cream: #fffdf9;
             --ink: #592643;
             --ink-soft: #8c4b6f;
         }
@@ -33,8 +27,8 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            font-family: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, source-sans-pro, sans-serif;
-            background: linear-gradient(135deg, #ffd4e7 0%, #fff6fa 38%, #ead8ff 72%, #d3f9ea 100%);
+            font-family: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, "Arial Rounded MT Bold", Calibri, sans-serif;
+            background: linear-gradient(135deg, #ffd4e7 0%, #fff6fa 42%, #ead8ff 76%, #d3f9ea 100%);
             color: var(--ink);
             touch-action: none;
         }
@@ -48,7 +42,7 @@
             position: relative;
         }
 
-        /* Top bar: mode tabs, progress, scene & pig controls */
+        /* Top Navigation & Status Bar */
         .top-bar {
             flex-shrink: 0;
             display: flex;
@@ -57,7 +51,8 @@
             justify-content: space-between;
             gap: 6px;
             padding: 8px 12px;
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
             border-bottom: 2px solid #fbcfe8;
             box-shadow: 0 4px 16px rgba(214, 59, 120, 0.08);
             z-index: 20;
@@ -118,19 +113,19 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            max-width: 150px;
+            max-width: 145px;
         }
 
         .progress-cluster {
             display: flex;
             align-items: center;
             gap: 6px;
-            min-width: 118px;
+            min-width: 112px;
         }
 
         .progress-track {
             position: relative;
-            width: 92px;
+            width: 88px;
             height: 15px;
             background: #fce7f3;
             border-radius: 999px;
@@ -208,25 +203,61 @@
             cursor: pointer;
         }
 
-        /* Canvas container */
+        /* 3D Canvas Container */
         #canvas-container {
             position: relative;
             flex: 1 1 auto;
             width: 100%;
             min-height: 0;
             overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
         }
 
-        #gameCanvas {
+        #threeCanvas {
             display: block;
             width: 100%;
             height: 100%;
+            touch-action: none;
         }
 
-        /* Floating banners & arrival badges */
+        /* Subtle 3D tool hover reticle overlay */
+        #tool-reticle {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            margin-left: -17px;
+            margin-top: -17px;
+            border-radius: 50%;
+            border: 2.5px dashed #ff5c93;
+            background: rgba(255, 255, 255, 0.24);
+            box-shadow: 0 0 12px rgba(255, 92, 147, 0.35);
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.85);
+            transition: opacity 0.14s ease, transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+            z-index: 14;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        #tool-reticle.active-hit {
+            opacity: 1;
+            transform: scale(1.08);
+            border-style: solid;
+            border-color: #a855f7;
+            background: rgba(243, 232, 255, 0.42);
+        }
+
+        #tool-reticle.active-press {
+            opacity: 1;
+            transform: scale(0.92);
+            border-style: solid;
+            border-color: #10b981;
+            background: rgba(209, 250, 229, 0.45);
+        }
+
+        /* Floating HUD overlays */
         .floating-hint {
             position: absolute;
             top: 10px;
@@ -273,7 +304,77 @@
             transform: translateX(-50%) translateY(2px);
         }
 
-        /* Error recovery banner */
+        /* Quick 3D Camera Angle Pills */
+        .camera-pills {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(6px);
+            padding: 4px 8px;
+            border-radius: 999px;
+            border: 1.5px solid #fbcfe8;
+            box-shadow: 0 4px 12px rgba(214, 59, 120, 0.1);
+            z-index: 14;
+        }
+
+        .cam-btn {
+            border: none;
+            background: #fce7f3;
+            color: var(--ink);
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease;
+        }
+
+        .cam-btn:hover {
+            background: #fbcfe8;
+            transform: translateY(-1px);
+        }
+
+        .cam-tip {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--ink-soft);
+            padding: 0 4px;
+        }
+
+        /* Loading & Error Overlay */
+        #loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #ffe4f1 0%, #f5ebff 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            z-index: 40;
+            transition: opacity 0.35s ease;
+        }
+
+        #loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner-ring {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 4px solid #fbcfe8;
+            border-top-color: #ff5c93;
+            animation: spin 0.9s linear infinite;
+        }
+
         #error-banner {
             display: none;
             position: absolute;
@@ -290,17 +391,40 @@
             box-shadow: 0 8px 20px rgba(159, 18, 57, 0.16);
             max-width: 92%;
             text-align: center;
-            z-index: 30;
+            z-index: 45;
         }
 
         #error-banner.show {
             display: block;
         }
 
-        /* Bottom tool & sanctuary bar */
+        /* Floating HTML 2D sparkle/toast labels projected from 3D */
+        #floating-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 15;
+        }
+
+        .toast-3d {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            font-size: 13px;
+            font-weight: 800;
+            color: #9d174d;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid #f9a8d4;
+            padding: 3px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(214, 59, 120, 0.14);
+        }
+
+        /* Bottom Toolbar */
         .bottom-bar {
             flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.94);
             border-top: 2px solid #fbcfe8;
             padding: 8px 10px 10px;
             box-shadow: 0 -4px 16px rgba(214, 59, 120, 0.08);
@@ -311,7 +435,7 @@
             display: grid;
             grid-template-columns: repeat(7, minmax(0, 1fr));
             gap: 6px;
-            max-width: 820px;
+            max-width: 840px;
             margin: 0 auto;
         }
 
@@ -371,7 +495,7 @@
             justify-content: center;
             flex-wrap: wrap;
             gap: 8px;
-            max-width: 820px;
+            max-width: 840px;
             margin: 0 auto;
         }
 
@@ -393,6 +517,10 @@
             border-radius: 999px;
         }
 
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
         @keyframes recPulse {
             0%, 100% { box-shadow: 0 0 0 0 rgba(192, 132, 252, 0.45); }
             50% { box-shadow: 0 0 0 6px rgba(192, 132, 252, 0); }
@@ -403,32 +531,15 @@
             50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
         }
 
-        @media (max-width: 600px) {
-            .top-bar {
-                padding: 6px 8px;
-                gap: 4px;
-            }
-            .pig-breed {
-                max-width: 96px;
-                font-size: 10px;
-            }
-            .progress-track {
-                width: 68px;
-                height: 13px;
-            }
-            .tool-grid {
-                gap: 4px;
-            }
-            .tool-btn {
-                padding: 5px 2px;
-                border-radius: 13px;
-            }
-            .tool-icon {
-                font-size: 16px;
-            }
-            .tool-label {
-                font-size: 9px;
-            }
+        @media (max-width: 620px) {
+            .top-bar { padding: 6px 8px; gap: 4px; }
+            .pig-breed { max-width: 92px; font-size: 10px; }
+            .progress-track { width: 64px; height: 13px; }
+            .tool-grid { gap: 4px; }
+            .tool-btn { padding: 5px 2px; border-radius: 13px; }
+            .tool-icon { font-size: 16px; }
+            .tool-label { font-size: 9px; }
+            .cam-tip { display: none; }
         }
     </style>
 </head>
@@ -437,14 +548,14 @@
         <!-- Top Navigation & Status Bar -->
         <header class="top-bar">
             <div class="mode-tabs" role="tablist" aria-label="Game View">
-                <button id="tabSpa" class="tab-btn active" role="tab" aria-selected="true" type="button">🛁 Spa &amp; Clinic</button>
+                <button id="tabSpa" class="tab-btn active" role="tab" aria-selected="true" type="button">🛁 Spa Wash</button>
                 <button id="tabPen" class="tab-btn" role="tab" aria-selected="false" type="button">🏡 Piggy Pen (<span id="penCount">0</span>)</button>
             </div>
 
             <div class="pig-badge">
                 <span id="pigNameDisplay" class="pig-name">Rosie</span>
                 <span id="pigBreedDisplay" class="pig-breed">Teacup Micro Pig</span>
-                <span id="pigDirtTag" class="pig-breed" style="color:#b8326a;font-weight:700;">• Mud-Splashed</span>
+                <span id="pigDirtTag" class="pig-breed" style="color:#b8326a;font-weight:700;">• Forest</span>
             </div>
 
             <div class="progress-cluster">
@@ -455,9 +566,9 @@
             </div>
 
             <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <select id="sceneSelect" class="scene-select" aria-label="Scene Preset">
+                <select id="sceneSelect" class="scene-select" aria-label="Messiness Preset">
                     <option value="garden">🌼 Garden</option>
-                    <option value="forest">🌿 Forest</option>
+                    <option value="forest" selected>🌿 Forest</option>
                     <option value="bramble">🩹 Bramble</option>
                 </select>
                 <button id="sendToPenBtn" class="pill-btn" type="button" disabled>🏡 Send to Pen!</button>
@@ -466,20 +577,36 @@
             </div>
         </header>
 
-        <!-- Main Interactive Canvas Area -->
+        <!-- 3D Viewport -->
         <main id="canvas-container">
-            <canvas id="gameCanvas"></canvas>
-            <div id="hintBanner" class="floating-hint">✨ Pick out twigs &amp; thorns, scrub crusts, rinse &amp; heal booboos! ✨</div>
-            <div id="arrivalBadge" class="arrival-badge">🐷 New friend arrived!</div>
+            <canvas id="threeCanvas"></canvas>
+            <div id="tool-reticle" aria-hidden="true"></div>
+            <div id="floating-layer"></div>
+            <div id="hintBanner" class="floating-hint">✨ Drag on piggy to clean &amp; heal • Drag background to rotate 3D view! ✨</div>
+            <div id="arrivalBadge" class="arrival-badge">🐷 New 3D friend arrived!</div>
+
+            <div id="cameraPills" class="camera-pills">
+                <span class="cam-tip">👀 View:</span>
+                <button class="cam-btn" data-angle="front" type="button">Front</button>
+                <button class="cam-btn" data-angle="left" type="button">Left</button>
+                <button class="cam-btn" data-angle="right" type="button">Right</button>
+                <button class="cam-btn" data-angle="back" type="button">Back</button>
+                <button id="bellyRollBtn" class="cam-btn" data-angle="belly" type="button" style="background:#f3e8ff;color:#6b21a8;">🐾 Belly Roll</button>
+            </div>
+
+            <div id="loading-overlay">
+                <div class="spinner-ring"></div>
+                <div id="loading-text" style="font-weight:800;color:#9d174d;font-size:14px;">Preparing 2D spa... ✨</div>
+            </div>
             <div id="error-banner" role="alert"></div>
         </main>
 
-        <!-- Bottom Toolbar & Piggy Pen Controls -->
+        <!-- Bottom Grooming, First-Aid & Sanctuary Toolbar -->
         <footer class="bottom-bar">
-            <div id="spaToolbar" class="tool-grid" role="toolbar" aria-label="Grooming and First-Aid Tools">
+            <div id="spaToolbar" class="tool-grid" role="toolbar" aria-label="2D Grooming and First-Aid Tools">
                 <button id="tool-comb" class="tool-btn" data-tool="comb" type="button">
                     <span class="tool-icon">🪮</span>
-                    <span class="tool-label">Comb/Pick</span>
+                    <span class="tool-label">Brush/Pick</span>
                 </button>
                 <button id="tool-sponge" class="tool-btn" data-tool="sponge" type="button">
                     <span class="tool-icon">🧼</span>
@@ -487,7 +614,7 @@
                 </button>
                 <button id="tool-pipe" class="tool-btn active" data-tool="pipe" type="button">
                     <span class="tool-icon">🚿</span>
-                    <span class="tool-label">Water Pipe</span>
+                    <span class="tool-label">Water Hose</span>
                 </button>
                 <button id="tool-spray" class="tool-btn" data-tool="spray" type="button">
                     <span class="tool-icon">🧴</span>
@@ -503,12 +630,12 @@
                 </button>
                 <button id="tool-crown" class="tool-btn" data-tool="crown" type="button">
                     <span class="tool-icon">👑</span>
-                    <span class="tool-label">Style</span>
+                    <span class="tool-label">Dress-Up</span>
                 </button>
             </div>
 
             <div id="penControls" class="pen-controls">
-                <span class="pen-info">🌸 Tap a piggy to pet • Toss yummy treats!</span>
+                <span class="pen-info">🌸 Tap a friend to pet • Tap meadow or buttons to toss treats!</span>
                 <button id="dropStrawberryBtn" class="pill-btn" type="button">🍓 Toss Strawberry</button>
                 <button id="dropAppleBtn" class="pill-btn" type="button">🍎 Toss Apple</button>
                 <button id="clearPenBtn" class="pill-btn danger-soft" type="button">🧹 Clear</button>
@@ -517,1732 +644,1312 @@
     </div>
 
     <script>
-        /* Global error safety so uncaught issues surface cleanly without freezing */
-        function showErrorBanner(message) {
-            try {
-                const el = document.getElementById("error-banner");
-                if (el) {
-                    el.textContent = "💗 Gentle Recovery: " + (message || "Something unexpected happened.");
-                    el.classList.add("show");
-                }
-            } catch (_) {}
+        /* Global error banner helper */
+        function showErrorBanner(msg) {
+            const banner = document.getElementById("error-banner");
+            if (banner) {
+                banner.textContent = "💗 Gentle Recovery: " + (msg || "Something unexpected happened.");
+                banner.classList.add("show");
+            }
+            const loader = document.getElementById("loading-overlay");
+            if (loader) loader.classList.add("hidden");
         }
 
-        window.addEventListener("error", function (event) {
-            showErrorBanner(event && event.message ? event.message : "Runtime error caught.");
+        function hideLoadingOverlay() {
+            const loader = document.getElementById("loading-overlay");
+            if (loader) loader.classList.add("hidden");
+        }
+
+        window.addEventListener("error", (e) => {
+            showErrorBanner(e?.message || "Runtime error");
+            hideLoadingOverlay();
+        });
+        window.addEventListener("unhandledrejection", (e) => {
+            showErrorBanner(e?.reason?.message || String(e?.reason || "Async error"));
+            hideLoadingOverlay();
         });
 
-        window.addEventListener("unhandledrejection", function (event) {
-            const reason = event && event.reason ? (event.reason.message || String(event.reason)) : "Async error";
-            showErrorBanner(reason);
-        });
-
-        /* Safe storage wrapper with in-memory fallback when localStorage is unavailable */
-        const memoryStore = new Map();
-        const storage = {
-            get(key) {
-                try {
-                    if (window && window.localStorage) {
-                        const val = window.localStorage.getItem(key);
-                        if (val !== null) return val;
-                    }
-                } catch (_) {}
-                return memoryStore.has(key) ? memoryStore.get(key) : null;
-            },
-            set(key, value) {
-                try {
-                    if (window && window.localStorage) {
-                        window.localStorage.setItem(key, String(value));
-                    }
-                } catch (_) {}
-                memoryStore.set(key, String(value));
-            },
-            remove(key) {
-                try {
-                    if (window && window.localStorage) {
-                        window.localStorage.removeItem(key);
-                    }
-                } catch (_) {}
-                memoryStore.delete(key);
+        /* Full-featured 2D Sparkle Spa & Sanctuary Engine */
+        function init2DSpaApp() {
+            hideLoadingOverlay();
+            const canvas = document.getElementById("threeCanvas");
+            const container = document.getElementById("canvas-container");
+            const toolReticle = document.getElementById("tool-reticle");
+            if (!canvas) {
+                showErrorBanner("Canvas element missing.");
+                return;
             }
-        };
-
-        const LAST_PIG_STORAGE_KEY = "sparkle_piggy_spa_last_pig_v1";
-        const PEN_STORAGE_KEY = "sparkle_piggy_spa_pen_pigs_v1";
-
-        /* Gentle Web Audio API synthesizer with mute toggle */
-        class PastelAudio {
-            constructor() {
-                this.ctx = null;
-                this.muted = false;
-                this.lastSprayTick = 0;
-                this.lastScrubTick = 0;
-            }
-
-            resume() {
-                try {
-                    if (this.muted) return;
-                    if (!this.ctx) {
-                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                        if (AudioCtx) this.ctx = new AudioCtx();
-                    }
-                    if (this.ctx && this.ctx.state === "suspended") {
-                        this.ctx.resume().catch(() => {});
-                    }
-                } catch (_) {}
-            }
-
-            toggleMute() {
-                this.muted = !this.muted;
-                if (!this.muted) {
-                    this.resume();
-                    this.playChime([523.25, 659.25]);
-                }
-                return this.muted;
-            }
-
-            playClick() {
-                if (this.muted || !this.ctx) return;
-                try {
-                    const now = this.ctx.currentTime;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = "sine";
-                    osc.frequency.setValueAtTime(640, now);
-                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.06);
-                    gain.gain.setValueAtTime(0.06, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.07);
-                } catch (_) {}
-            }
-
-            playWaterTick() {
-                if (this.muted || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                if (now - this.lastSprayTick < 0.085) return;
-                this.lastSprayTick = now;
-                try {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = "triangle";
-                    const baseFreq = 720 + Math.random() * 420;
-                    osc.frequency.setValueAtTime(baseFreq, now);
-                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.05);
-                    gain.gain.setValueAtTime(0.032, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.06);
-                } catch (_) {}
-            }
-
-            playScrubTick() {
-                if (this.muted || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                if (now - this.lastScrubTick < 0.095) return;
-                this.lastScrubTick = now;
-                try {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = "sine";
-                    const f = 360 + Math.random() * 180;
-                    osc.frequency.setValueAtTime(f, now);
-                    osc.frequency.exponentialRampToValueAtTime(f * 0.82, now + 0.06);
-                    gain.gain.setValueAtTime(0.035, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.07);
-                } catch (_) {}
-            }
-
-            playPop(pitch = 580) {
-                if (this.muted || !this.ctx) return;
-                try {
-                    const now = this.ctx.currentTime;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = "sine";
-                    osc.frequency.setValueAtTime(pitch * 0.7, now);
-                    osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.09);
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.11);
-                } catch (_) {}
-            }
-
-            playOink() {
-                if (this.muted || !this.ctx) return;
-                try {
-                    const now = this.ctx.currentTime;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = "sawtooth";
-                    osc.frequency.setValueAtTime(340, now);
-                    osc.frequency.exponentialRampToValueAtTime(510, now + 0.09);
-                    osc.frequency.exponentialRampToValueAtTime(390, now + 0.18);
-                    gain.gain.setValueAtTime(0.045, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.2);
-                } catch (_) {}
-            }
-
-            playChime(notes = [523.25, 659.25, 783.99, 1046.5]) {
-                if (this.muted || !this.ctx) return;
-                try {
-                    const now = this.ctx.currentTime;
-                    notes.forEach((freq, idx) => {
-                        const osc = this.ctx.createOscillator();
-                        const gain = this.ctx.createGain();
-                        osc.type = "triangle";
-                        const start = now + idx * 0.08;
-                        osc.frequency.setValueAtTime(freq, start);
-                        gain.gain.setValueAtTime(0.065, start);
-                        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
-                        osc.connect(gain);
-                        gain.connect(this.ctx.destination);
-                        osc.start(start);
-                        osc.stop(start + 0.3);
-                    });
-                } catch (_) {}
-            }
-        }
-
-        /* Six distinct pig breeds with unique coats, ears, snouts, legs & cute traits */
-        const PIG_BREEDS = [
-            {
-                id: "teacup",
-                name: "Teacup Micro Pig",
-                coat: "#ffb8d2",
-                coatShade: "#f28cb5",
-                snout: "#ff8ab8",
-                earStyle: "perky",
-                hasSpots: false,
-                hasSaddle: false,
-                hasWattles: false,
-                hasTuft: false,
-                sockColor: "#ff9bc2",
-                trait: "Petite & bubbly"
-            },
-            {
-                id: "berkshire",
-                name: "Berkshire Belle",
-                coat: "#5b466a",
-                coatShade: "#433150",
-                snout: "#f9c2d6",
-                earStyle: "perky",
-                hasSpots: false,
-                hasSaddle: false,
-                hasWattles: false,
-                hasTuft: false,
-                sockColor: "#fff8fb",
-                trait: "Plum coat & snowy socks"
-            },
-            {
-                id: "hampshire",
-                name: "Hampshire Princess",
-                coat: "#4b3857",
-                coatShade: "#35263f",
-                snout: "#fbc4d8",
-                earStyle: "perky",
-                hasSpots: false,
-                hasSaddle: true,
-                hasWattles: false,
-                hasTuft: false,
-                sockColor: "#fff8fb",
-                trait: "Velvet coat & white saddle"
-            },
-            {
-                id: "kunekune",
-                name: "Kunekune Fluff",
-                coat: "#ffe5bd",
-                coatShade: "#f4c88c",
-                snout: "#ffb3c6",
-                earStyle: "floppy",
-                hasSpots: false,
-                hasSaddle: false,
-                hasWattles: true,
-                hasTuft: true,
-                sockColor: "#ffd6a5",
-                trait: "Fluffy tuft & chin wattles"
-            },
-            {
-                id: "gloucester",
-                name: "Gloucestershire Spot",
-                coat: "#fff6eb",
-                coatShade: "#eedac4",
-                snout: "#ffa8c5",
-                earStyle: "floppy",
-                hasSpots: true,
-                hasSaddle: false,
-                hasWattles: false,
-                hasTuft: false,
-                sockColor: "#f7c5d8",
-                trait: "Creamy coat & rosy spots"
-            },
-            {
-                id: "tamworth",
-                name: "Tamworth Ginger",
-                coat: "#f69d6e",
-                coatShade: "#de7b4b",
-                snout: "#ffb0c8",
-                earStyle: "perky",
-                hasSpots: false,
-                hasSaddle: false,
-                hasWattles: false,
-                hasTuft: true,
-                sockColor: "#eb8959",
-                trait: "Warm strawberry-ginger"
-            }
-        ];
-
-        const PIG_NAMES = [
-            "Rosie", "Peaches", "Mochi", "Cupcake", "Poppy", "Clover",
-            "Biscuit", "Pippa", "Lulu", "Honeydew", "Dottie", "Muffin"
-        ];
-
-        const DIRT_LEVELS = {
-            dusty: { id: "dusty", label: "Lightly Dusty", crustCount: 1, mudCount: 4, debrisCount: 1, thornCount: 0, scrapeCount: 0 },
-            splashed: { id: "splashed", label: "Mud-Splashed", crustCount: 3, mudCount: 7, debrisCount: 3, thornCount: 1, scrapeCount: 1 },
-            swamp: { id: "swamp", label: "Swamp Monster", crustCount: 6, mudCount: 11, debrisCount: 5, thornCount: 2, scrapeCount: 2 }
-        };
-
-        const ACCESSORIES = [
-            { id: "none", label: "No Hat", icon: "✨" },
-            { id: "bow", label: "Satin Bow", icon: "🎀" },
-            { id: "crown_flower", label: "Flower Crown", icon: "🌸" },
-            { id: "tiara", label: "Star Tiara", icon: "👑" },
-            { id: "pearls", label: "Pearl Collar", icon: "📿" },
-            { id: "sunhat", label: "Sun Hat", icon: "👒" },
-            { id: "butterfly", label: "Butterfly Clip", icon: "🦋" }
-        ];
-
-        const SCENE_THEMES = {
-            garden: {
-                skyTop: "#ffe9f3",
-                skyBottom: "#e8fff6",
-                hillBack: "#c6f6d5",
-                hillFront: "#9ae6b4",
-                accentEmoji: "🌷"
-            },
-            forest: {
-                skyTop: "#e6fffa",
-                skyBottom: "#f0fdf4",
-                hillBack: "#86efac",
-                hillFront: "#4ade80",
-                accentEmoji: "🍄"
-            },
-            bramble: {
-                skyTop: "#fdf4ff",
-                skyBottom: "#fff1f2",
-                hillBack: "#d8b4fe",
-                hillFront: "#a7f3d0",
-                accentEmoji: "🌹"
-            }
-        };
-
-        /* DOM references */
-        const canvas = document.getElementById("gameCanvas");
-        const ctx = canvas.getContext("2d");
-        const container = document.getElementById("canvas-container");
-
-        const tabSpa = document.getElementById("tabSpa");
-        const tabPen = document.getElementById("tabPen");
-        const penCountEl = document.getElementById("penCount");
-        const pigNameDisplay = document.getElementById("pigNameDisplay");
-        const pigBreedDisplay = document.getElementById("pigBreedDisplay");
-        const pigDirtTag = document.getElementById("pigDirtTag");
-        const progressBarFill = document.getElementById("progressBarFill");
-        const progressText = document.getElementById("progressText");
-        const sceneSelect = document.getElementById("sceneSelect");
-        const sendToPenBtn = document.getElementById("sendToPenBtn");
-        const nextPigBtn = document.getElementById("nextPigBtn");
-        const muteBtn = document.getElementById("muteBtn");
-        const hintBanner = document.getElementById("hintBanner");
-        const arrivalBadge = document.getElementById("arrivalBadge");
-        const spaToolbar = document.getElementById("spaToolbar");
-        const penControls = document.getElementById("penControls");
-        const dropStrawberryBtn = document.getElementById("dropStrawberryBtn");
-        const dropAppleBtn = document.getElementById("dropAppleBtn");
-        const clearPenBtn = document.getElementById("clearPenBtn");
-
-        const audio = new PastelAudio();
-
-        /* Game state */
-        const state = {
-            view: "spa", // "spa" | "pen"
-            activeTool: "pipe",
-            scene: "garden",
-            pig: null,
-            pointer: { x: 0, y: 0, active: false, down: false, prevX: 0, prevY: 0 },
-            particles: [],
-            floatingTexts: [],
-            celebratedComplete: false,
-            time: 0,
-            arrivalTimeout: null
-        };
-
-        const penState = {
-            pigs: [],
-            treats: []
-        };
-
-        /* Layout metrics in logical CSS pixels */
-        let viewW = 800;
-        let viewH = 500;
-        let pigCenter = { x: 400, y: 290, scale: 1 };
-
-        function resizeCanvas() {
-            const rect = container.getBoundingClientRect();
-            viewW = Math.max(300, Math.floor(rect.width || window.innerWidth));
-            viewH = Math.max(240, Math.floor(rect.height || (window.innerHeight - 120)));
-            const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-            canvas.width = Math.floor(viewW * dpr);
-            canvas.height = Math.floor(viewH * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-            const minDim = Math.min(viewW, viewH * 0.92);
-            pigCenter = {
-                x: viewW * 0.5,
-                y: viewH * 0.56,
-                scale: Math.max(0.62, Math.min(1.38, minDim / 410))
-            };
-        }
-
-        /* Non-repeating random pig selection across reloads and Next actions */
-        function pickNonRepeatingPig(forcedBreedId = null, forcedDirtKey = null) {
-            const lastKey = storage.get(LAST_PIG_STORAGE_KEY);
-            const allCombos = [];
-            for (const breed of PIG_BREEDS) {
-                for (const name of PIG_NAMES) {
-                    allCombos.push({ breed, name, key: breed.id + "::" + name });
-                }
-            }
-
-            let candidates = allCombos.filter(c => c.key !== lastKey);
-            if (forcedBreedId) {
-                const breedMatches = candidates.filter(c => c.breed.id === forcedBreedId);
-                if (breedMatches.length > 0) candidates = breedMatches;
-            }
-            if (candidates.length === 0) candidates = allCombos;
-
-            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-            storage.set(LAST_PIG_STORAGE_KEY, chosen.key);
-
-            const dirtKeys = Object.keys(DIRT_LEVELS);
-            const dirtKey = forcedDirtKey && DIRT_LEVELS[forcedDirtKey]
-                ? forcedDirtKey
-                : dirtKeys[Math.floor(Math.random() * dirtKeys.length)];
-
-            return {
-                breed: chosen.breed,
-                name: chosen.name,
-                dirtKey
-            };
-        }
-
-        /* Generate multi-layer dirt, twigs/leaves, thorns & scrapes on the pig */
-        function createPigInstance(forcedBreedId = null, forcedDirtKey = null) {
-            const picked = pickNonRepeatingPig(forcedBreedId, forcedDirtKey);
-            const dirtCfg = DIRT_LEVELS[picked.dirtKey] || DIRT_LEVELS.splashed;
-
-            // Normalized body-relative coordinates: dx in [-0.85, 0.85], dy in [-0.95, 0.75]
-            const crusts = [];
-            for (let i = 0; i < dirtCfg.crustCount; i++) {
-                crusts.push({
-                    dx: (Math.random() - 0.5) * 1.25,
-                    dy: -0.25 + (Math.random() - 0.5) * 0.95,
-                    rx: 26 + Math.random() * 14,
-                    ry: 18 + Math.random() * 10,
-                    softness: 0, // 0..1 when scrubbed with sponge into suds
-                    washed: false
-                });
-            }
-
-            const mudPatches = [];
-            for (let i = 0; i < dirtCfg.mudCount; i++) {
-                mudPatches.push({
-                    dx: (Math.random() - 0.5) * 1.45,
-                    dy: -0.45 + (Math.random() - 0.5) * 1.15,
-                    r: 18 + Math.random() * 15,
-                    cleanliness: 0 // 0..1 rinsed by water pipe
-                });
-            }
-
-            const debrisKinds = ["twig", "leaf", "burr"];
-            const debris = [];
-            for (let i = 0; i < dirtCfg.debrisCount; i++) {
-                debris.push({
-                    kind: debrisKinds[i % debrisKinds.length],
-                    dx: (Math.random() - 0.5) * 1.35,
-                    dy: -0.55 + (Math.random() - 0.5) * 1.0,
-                    angle: (Math.random() - 0.5) * 1.4,
-                    removed: false
-                });
-            }
-
-            const thorns = [];
-            for (let i = 0; i < dirtCfg.thornCount; i++) {
-                thorns.push({
-                    dx: (Math.random() - 0.5) * 1.1,
-                    dy: -0.3 + (Math.random() - 0.5) * 0.85,
-                    angle: -0.6 + Math.random() * 1.2,
-                    pulled: false
-                });
-            }
-
-            // Scrapes (booboos): step 1 antiseptic spray -> step 2 pastel bandage
-            const scrapes = [];
-            const bandageShapes = ["heart", "star"];
-            for (let i = 0; i < dirtCfg.scrapeCount; i++) {
-                scrapes.push({
-                    dx: (Math.random() - 0.5) * 1.05,
-                    dy: -0.1 + (Math.random() - 0.5) * 0.8,
-                    sprayed: false,
-                    bandaged: false,
-                    shape: bandageShapes[i % bandageShapes.length]
-                });
-            }
-
-            return {
-                id: Date.now() + "_" + Math.floor(Math.random() * 10000),
-                breed: picked.breed,
-                name: picked.name,
-                dirtKey: picked.dirtKey,
-                dirtLabel: dirtCfg.label,
-                crusts,
-                mudPatches,
-                debris,
-                thorns,
-                scrapes,
-                wetness: 0.35, // increased by water pipe, dried by blow-dryer
-                fluffiness: 0, // 0..1 gained by blow-drying
-                accessoryIndex: 0,
-                blinkTimer: 2.2,
-                isBlinking: false,
-                happyBounce: 0,
-                tailPhase: Math.random() * Math.PI * 2
-            };
-        }
-
-        function showArrivalBadge(pig) {
-            arrivalBadge.textContent = `🐷 ${pig.name} (${pig.breed.name}) arrived!`;
-            arrivalBadge.classList.add("visible");
-            if (state.arrivalTimeout) clearTimeout(state.arrivalTimeout);
-            state.arrivalTimeout = setTimeout(() => {
-                arrivalBadge.classList.remove("visible");
-            }, 2400);
-        }
-
-        function spawnNewPig(forcedBreedId = null, forcedDirtKey = null) {
-            state.pig = createPigInstance(forcedBreedId, forcedDirtKey);
-            state.celebratedComplete = false;
-            pigNameDisplay.textContent = state.pig.name;
-            pigBreedDisplay.textContent = state.pig.breed.name;
-            pigDirtTag.textContent = "• " + state.pig.dirtLabel;
-            updateProgressAndHints();
-            showArrivalBadge(state.pig);
-        }
-
-        /* Compute overall cleanliness & first-aid completion percentage (0..100) */
-        function computeCompletion(pig) {
-            if (!pig) return 0;
-            let totalUnits = 0;
-            let doneUnits = 0;
-
-            for (const c of pig.crusts) {
-                totalUnits += 1;
-                doneUnits += c.washed ? 1 : c.softness * 0.45;
-            }
-            for (const m of pig.mudPatches) {
-                totalUnits += 1;
-                doneUnits += m.cleanliness;
-            }
-            for (const d of pig.debris) {
-                totalUnits += 1;
-                doneUnits += d.removed ? 1 : 0;
-            }
-            for (const t of pig.thorns) {
-                totalUnits += 1;
-                doneUnits += t.pulled ? 1 : 0;
-            }
-            for (const s of pig.scrapes) {
-                totalUnits += 2;
-                doneUnits += (s.sprayed ? 1 : 0) + (s.bandaged ? 1 : 0);
-            }
-
-            // Finish step: dry off / fluff up coat
-            totalUnits += 1;
-            const dryFactor = pig.wetness < 0.2 ? 1 : Math.max(0, 1 - pig.wetness * 0.7);
-            doneUnits += Math.min(1, Math.max(pig.fluffiness, dryFactor));
-
-            if (totalUnits === 0) return 100;
-            const pct = Math.round((doneUnits / totalUnits) * 100);
-            // Snap to 100% only when all tasks are finished
-            if (pct >= 99 && hasRemainingTask(pig)) return 98;
-            return Math.max(0, Math.min(100, pct));
-        }
-
-        function hasRemainingTask(pig) {
-            if (!pig) return false;
-            if (pig.debris.some(d => !d.removed)) return true;
-            if (pig.thorns.some(t => !t.pulled)) return true;
-            if (pig.crusts.some(c => !c.washed)) return true;
-            if (pig.mudPatches.some(m => m.cleanliness < 0.92)) return true;
-            if (pig.scrapes.some(s => !s.sprayed || !s.bandaged)) return true;
-            if (pig.wetness > 0.25 && pig.fluffiness < 0.75) return true;
-            return false;
-        }
-
-        /* Recommended tool logic for smart toolbar pulsing and hint banner */
-        function getRecommendedTool(pig) {
-            if (!pig) return "pipe";
-            if (pig.debris.some(d => !d.removed) || pig.thorns.some(t => !t.pulled)) {
-                return "comb";
-            }
-            if (pig.crusts.some(c => !c.washed && c.softness < 0.95)) {
-                return "sponge";
-            }
-            if (pig.crusts.some(c => !c.washed) || pig.mudPatches.some(m => m.cleanliness < 0.92)) {
-                return "pipe";
-            }
-            if (pig.scrapes.some(s => !s.sprayed)) {
-                return "spray";
-            }
-            if (pig.scrapes.some(s => s.sprayed && !s.bandaged)) {
-                return "bandage";
-            }
-            if (pig.wetness > 0.25 && pig.fluffiness < 0.75) {
-                return "dryer";
-            }
-            return null;
-        }
-
-        function updateProgressAndHints() {
-            const pig = state.pig;
-            const pct = computeCompletion(pig);
-            progressBarFill.style.width = pct + "%";
-            progressText.textContent = pct + "%";
-
-            const isClean = pct >= 100;
-            sendToPenBtn.disabled = !isClean;
-            sendToPenBtn.classList.toggle("send-ready", isClean);
-
-            const rec = getRecommendedTool(pig);
-            document.querySelectorAll(".tool-btn").forEach(btn => {
-                const t = btn.getAttribute("data-tool");
-                btn.classList.toggle("active", t === state.activeTool);
-                btn.classList.toggle("recommended", t === rec);
-            });
-
-            if (isClean) {
-                if (!state.celebratedComplete) {
-                    state.celebratedComplete = true;
-                    pig.happyBounce = 1.0;
-                    audio.playChime([523.25, 659.25, 783.99, 1046.5]);
-                    spawnBurst(pigCenter.x, pigCenter.y - 30 * pigCenter.scale, "sparkle", 24);
-                    spawnBurst(pigCenter.x, pigCenter.y - 50 * pigCenter.scale, "heart", 14);
-                    addFloatingText(pigCenter.x, pigCenter.y - 95 * pigCenter.scale, "Sparkly & Happy! ✨");
-                }
-                hintBanner.textContent = `💖 ${pig.name} is 100% clean! Tap "Send to Pen!" or style with 👑!`;
-            } else if (rec === "comb") {
-                hintBanner.textContent = "🪮 Use Comb/Pick on twigs, leaves & thorns first!";
-            } else if (rec === "sponge") {
-                hintBanner.textContent = "🧼 Scrub hardened mud crusts with the Bubble Sponge!";
-            } else if (rec === "pipe") {
-                hintBanner.textContent = "🚿 Aim the Water Pipe to rinse softened mud & suds!";
-            } else if (rec === "spray") {
-                hintBanner.textContent = "🧴 Mist pink scrapes with Antiseptic Spray first!";
-            } else if (rec === "bandage") {
-                hintBanner.textContent = "🩹 Apply a cute Bandage over misted scrapes!";
-            } else if (rec === "dryer") {
-                hintBanner.textContent = "💨 Use Blow-Dry to fluff up damp fur!";
-            }
-        }
-
-        /* Particle & floating text helpers */
-        function addParticle(x, y, kind, color = "#ff85b3") {
-            const angle = Math.random() * Math.PI * 2;
-            const speed = 1.2 + Math.random() * 3.4;
-            state.particles.push({
-                x,
-                y,
-                vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed - (kind === "bubble" || kind === "heart" ? 1.4 : 0.4),
-                size: kind === "bubble" ? 5 + Math.random() * 7 : 6 + Math.random() * 5,
-                alpha: 1,
-                life: 0,
-                maxLife: 28 + Math.random() * 22,
-                kind,
-                color
-            });
-        }
-
-        function spawnBurst(x, y, kind, count = 10) {
-            for (let i = 0; i < count; i++) {
-                addParticle(x, y, kind);
-            }
-        }
-
-        function addFloatingText(x, y, text) {
-            state.floatingTexts.push({
-                x,
-                y,
-                text,
-                alpha: 1,
-                vy: -0.9,
-                life: 0,
-                maxLife: 55
-            });
-        }
-
-        /* Convert canvas point to normalized pig body space */
-        function toPigLocal(px, py) {
-            const s = pigCenter.scale;
-            const baseR = 96 * s;
-            return {
-                dx: (px - pigCenter.x) / baseR,
-                dy: (py - (pigCenter.y - 12 * s)) / baseR
-            };
-        }
-
-        function toCanvasFromLocal(dx, dy) {
-            const s = pigCenter.scale;
-            const baseR = 96 * s;
-            return {
-                x: pigCenter.x + dx * baseR,
-                y: (pigCenter.y - 12 * s) + dy * baseR
-            };
-        }
-
-        /* Apply active tool interactions at pointer position */
-        function applyActiveToolAt(px, py, dt) {
-            if (state.view !== "spa" || !state.pig) return;
-            const pig = state.pig;
-            const loc = toPigLocal(px, py);
-            const tool = state.activeTool;
-
-            if (tool === "comb") {
-                let changed = false;
-                for (const d of pig.debris) {
-                    if (!d.removed && Math.hypot(loc.dx - d.dx, loc.dy - d.dy) < 0.34) {
-                        d.removed = true;
-                        changed = true;
-                        pig.happyBounce = Math.max(pig.happyBounce, 0.55);
-                        audio.playPop(620);
-                        spawnBurst(px, py, "sparkle", 8);
-                        addFloatingText(px, py - 12, d.kind === "twig" ? "Twig picked! 🌿" : "Leaf off! 🍃");
-                    }
-                }
-                for (const t of pig.thorns) {
-                    if (!t.pulled && Math.hypot(loc.dx - t.dx, loc.dy - t.dy) < 0.34) {
-                        t.pulled = true;
-                        changed = true;
-                        pig.happyBounce = Math.max(pig.happyBounce, 0.65);
-                        audio.playPop(740);
-                        spawnBurst(px, py, "heart", 8);
-                        addFloatingText(px, py - 12, "Thorn out! ✨");
-                    }
-                }
-                if (changed) updateProgressAndHints();
-            } else if (tool === "sponge") {
-                let scrubbed = false;
-                for (const c of pig.crusts) {
-                    if (!c.washed && Math.hypot(loc.dx - c.dx, loc.dy - c.dy) < 0.42) {
-                        c.softness = Math.min(1, c.softness + dt * 1.45);
-                        scrubbed = true;
-                        if (Math.random() < 0.45) addParticle(px, py, "bubble", "#ffffff");
-                    }
-                }
-                // Extra foam puffs anywhere on pig body
-                if (Math.hypot(loc.dx, loc.dy * 0.9) < 1.15 && Math.random() < 0.55) {
-                    addParticle(px, py, "bubble", Math.random() < 0.5 ? "#ffffff" : "#ffd6e7");
-                    scrubbed = true;
-                }
-                if (scrubbed) {
-                    audio.playScrubTick();
-                    updateProgressAndHints();
-                }
-            } else if (tool === "pipe") {
-                // Spray water droplets toward target
-                for (let i = 0; i < 3; i++) {
-                    const spread = 14;
-                    state.particles.push({
-                        x: px + (Math.random() - 0.5) * spread,
-                        y: py + (Math.random() - 0.5) * spread,
-                        vx: (Math.random() - 0.5) * 2.4,
-                        vy: 1.5 + Math.random() * 2.5,
-                        size: 4 + Math.random() * 3.5,
-                        alpha: 0.9,
-                        life: 0,
-                        maxLife: 18 + Math.random() * 10,
-                        kind: "water",
-                        color: "#7dd3fc"
-                    });
-                }
-                audio.playWaterTick();
-
-                let rinsed = false;
-                for (const c of pig.crusts) {
-                    if (!c.washed && Math.hypot(loc.dx - c.dx, loc.dy - c.dy) < 0.44) {
-                        // Softened crusts rinse quickly; unsoftened crusts rinse slowly
-                        const rate = c.softness >= 0.55 ? 1.55 : 0.35;
-                        c.softness = Math.min(1, c.softness + rate * dt);
-                        if (c.softness >= 1) {
-                            c.washed = true;
-                            pig.happyBounce = Math.max(pig.happyBounce, 0.5);
-                            spawnBurst(px, py, "bubble", 7);
-                        }
-                        rinsed = true;
-                    }
-                }
-                for (const m of pig.mudPatches) {
-                    if (m.cleanliness < 1 && Math.hypot(loc.dx - m.dx, loc.dy - m.dy) < 0.46) {
-                        m.cleanliness = Math.min(1, m.cleanliness + dt * 1.45);
-                        rinsed = true;
-                    }
-                }
-                if (Math.hypot(loc.dx, loc.dy) < 1.2) {
-                    pig.wetness = Math.min(1, pig.wetness + dt * 0.75);
-                }
-                if (rinsed) updateProgressAndHints();
-            } else if (tool === "spray") {
-                if (Math.random() < 0.5) {
-                    addParticle(px, py, "mist", "#d8b4fe");
-                    audio.playScrubTick();
-                }
-                for (const s of pig.scrapes) {
-                    if (!s.sprayed && Math.hypot(loc.dx - s.dx, loc.dy - s.dy) < 0.36) {
-                        s.sprayed = true;
-                        pig.happyBounce = Math.max(pig.happyBounce, 0.55);
-                        audio.playPop(680);
-                        spawnBurst(px, py, "mist", 9);
-                        addFloatingText(px, py - 14, "Soothed! 💜");
-                        updateProgressAndHints();
-                    }
-                }
-            } else if (tool === "bandage") {
-                for (const s of pig.scrapes) {
-                    if (!s.bandaged && Math.hypot(loc.dx - s.dx, loc.dy - s.dy) < 0.38) {
-                        if (!s.sprayed) {
-                            addFloatingText(px, py - 14, "Spray antiseptic first! 🧴");
-                            audio.playClick();
-                        } else {
-                            s.bandaged = true;
-                            pig.happyBounce = Math.max(pig.happyBounce, 0.7);
-                            audio.playPop(820);
-                            spawnBurst(px, py, "heart", 9);
-                            addFloatingText(px, py - 14, "Bandaged! 🩹");
-                            updateProgressAndHints();
-                        }
-                    }
-                }
-            } else if (tool === "dryer") {
-                if (Math.random() < 0.5) {
-                    addParticle(px, py, "sparkle", "#fde047");
-                    audio.playScrubTick();
-                }
-                if (Math.hypot(loc.dx, loc.dy) < 1.25) {
-                    pig.wetness = Math.max(0, pig.wetness - dt * 1.15);
-                    pig.fluffiness = Math.min(1, pig.fluffiness + dt * 0.95);
-                    updateProgressAndHints();
-                }
-            }
-        }
-
-        function handleTapAction(px, py) {
-            if (state.view !== "spa" || !state.pig) return;
-            const pig = state.pig;
-
-            if (state.activeTool === "crown") {
-                pig.accessoryIndex = (pig.accessoryIndex + 1) % ACCESSORIES.length;
-                const acc = ACCESSORIES[pig.accessoryIndex];
-                pig.happyBounce = 0.75;
-                audio.playPop(760);
-                spawnBurst(px, py, "sparkle", 10);
-                addFloatingText(pigCenter.x, pigCenter.y - 115 * pigCenter.scale, `${acc.icon} ${acc.label}!`);
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+                showErrorBanner("2D canvas context unavailable.");
                 return;
             }
 
-            // Tapping the pig playfully makes her oink & bounce
-            const loc = toPigLocal(px, py);
-            if (Math.hypot(loc.dx, loc.dy) < 0.95) {
-                pig.happyBounce = Math.max(pig.happyBounce, 0.55);
-                audio.playOink();
-                spawnBurst(px, py, "heart", 4);
-            }
-        }
-
-        /* Piggy Pen persistence & rendering */
-        function loadPenPigs() {
-            try {
-                const raw = storage.get(PEN_STORAGE_KEY);
-                if (!raw) return [];
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) return [];
-                return parsed
-                    .filter(item => item && item.breedId && item.name)
-                    .map((item, idx) => {
-                        const breed = PIG_BREEDS.find(b => b.id === item.breedId) || PIG_BREEDS[0];
-                        return {
-                            id: item.id || ("pen_" + Date.now() + "_" + idx),
-                            breedId: breed.id,
-                            breed,
-                            name: String(item.name).slice(0, 24),
-                            accessoryIndex: Number.isFinite(item.accessoryIndex) ? item.accessoryIndex % ACCESSORIES.length : 0,
-                            nx: typeof item.nx === "number" ? item.nx : (0.22 + ((idx * 0.17) % 0.56)),
-                            ny: typeof item.ny === "number" ? item.ny : (0.64 + ((idx % 3) * 0.08)),
-                            vx: (Math.random() < 0.5 ? -1 : 1) * (0.025 + Math.random() * 0.025),
-                            bounce: 0,
-                            tailPhase: Math.random() * Math.PI * 2
-                        };
-                    });
-            } catch (_) {
-                return [];
-            }
-        }
-
-        function savePenPigs() {
-            const serializable = penState.pigs.map(p => ({
-                id: p.id,
-                breedId: p.breed.id,
-                name: p.name,
-                accessoryIndex: p.accessoryIndex,
-                nx: p.nx,
-                ny: p.ny
-            }));
-            storage.set(PEN_STORAGE_KEY, JSON.stringify(serializable));
-            penCountEl.textContent = String(penState.pigs.length);
-        }
-
-        function sendCurrentPigToPen() {
-            if (!state.pig || computeCompletion(state.pig) < 100) return;
-            audio.resume();
-            audio.playChime([659.25, 783.99, 1046.5]);
-
-            const idx = penState.pigs.length;
-            penState.pigs.push({
-                id: state.pig.id,
-                breedId: state.pig.breed.id,
-                breed: state.pig.breed,
-                name: state.pig.name,
-                accessoryIndex: state.pig.accessoryIndex,
-                nx: 0.22 + ((idx * 0.17) % 0.56),
-                ny: 0.64 + ((idx % 3) * 0.08),
-                vx: (Math.random() < 0.5 ? -1 : 1) * 0.03,
-                bounce: 0.9,
-                tailPhase: Math.random() * Math.PI * 2
-            });
-            savePenPigs();
-            switchView("pen");
-            spawnBurst(viewW * 0.5, viewH * 0.65, "heart", 18);
-            addFloatingText(viewW * 0.5, viewH * 0.45, `${state.pig.name} moved into the Pen! 🏡`);
-            spawnNewPig();
-        }
-
-        function dropTreat(emoji) {
-            audio.resume();
-            audio.playPop(540);
-            penState.treats.push({
-                emoji,
-                x: viewW * (0.2 + Math.random() * 0.6),
-                y: 30,
-                vy: 1.5,
-                targetY: viewH * (0.64 + Math.random() * 0.22),
-                eaten: false
-            });
-        }
-
-        function clearPenPigs() {
-            audio.resume();
-            audio.playClick();
-            penState.pigs = [];
-            penState.treats = [];
-            storage.remove(PEN_STORAGE_KEY);
-            penCountEl.textContent = "0";
-            addFloatingText(viewW * 0.5, viewH * 0.5, "Pen tidied up! 🧹");
-        }
-
-        function switchView(nextView) {
-            state.view = nextView;
-            const isSpa = nextView === "spa";
-            tabSpa.classList.toggle("active", isSpa);
-            tabSpa.setAttribute("aria-selected", String(isSpa));
-            tabPen.classList.toggle("active", !isSpa);
-            tabPen.setAttribute("aria-selected", String(!isSpa));
-
-            spaToolbar.classList.toggle("hidden-bar", !isSpa);
-            penControls.classList.toggle("active", !isSpa);
-            hintBanner.style.display = isSpa ? "block" : "none";
-            if (!isSpa) {
-                arrivalBadge.classList.remove("visible");
-            }
-        }
-
-        /* Drawing routines */
-        function drawBackground() {
-            const theme = SCENE_THEMES[state.scene] || SCENE_THEMES.garden;
-            const grad = ctx.createLinearGradient(0, 0, 0, viewH);
-            grad.addColorStop(0, theme.skyTop);
-            grad.addColorStop(1, theme.skyBottom);
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, viewW, viewH);
-
-            // Soft pastel sun & clouds
-            ctx.save();
-            ctx.fillStyle = "rgba(255, 243, 176, 0.78)";
-            ctx.beginPath();
-            ctx.arc(viewW * 0.85, viewH * 0.16, Math.min(viewW, viewH) * 0.08, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Rolling pastel hills
-            ctx.fillStyle = theme.hillBack;
-            ctx.beginPath();
-            ctx.moveTo(0, viewH * 0.72);
-            ctx.quadraticCurveTo(viewW * 0.28, viewH * 0.56, viewW * 0.58, viewH * 0.7);
-            ctx.quadraticCurveTo(viewW * 0.82, viewH * 0.8, viewW, viewH * 0.65);
-            ctx.lineTo(viewW, viewH);
-            ctx.lineTo(0, viewH);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = theme.hillFront;
-            ctx.beginPath();
-            ctx.moveTo(0, viewH * 0.78);
-            ctx.quadraticCurveTo(viewW * 0.45, viewH * 0.68, viewW, viewH * 0.77);
-            ctx.lineTo(viewW, viewH);
-            ctx.lineTo(0, viewH);
-            ctx.closePath();
-            ctx.fill();
-
-            // Cute corner accents
-            ctx.font = Math.round(18 * pigCenter.scale) + "px sans-serif";
-            ctx.fillText(theme.accentEmoji, 16, viewH - 18);
-            ctx.fillText("🌸", viewW - 34, viewH - 18);
-            ctx.restore();
-        }
-
-        function drawAccessory(accId, cx, topY, scale) {
-            if (!accId || accId === "none") return;
-            ctx.save();
-            ctx.translate(cx, topY);
-            ctx.scale(scale, scale);
-
-            if (accId === "bow") {
-                ctx.fillStyle = "#ff4d8d";
-                ctx.beginPath();
-                ctx.ellipse(-18, 0, 15, 10, -0.3, 0, Math.PI * 2);
-                ctx.ellipse(18, 0, 15, 10, 0.3, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = "#ff85b3";
-                ctx.beginPath();
-                ctx.arc(0, 0, 7, 0, Math.PI * 2);
-                ctx.fill();
-            } else if (accId === "crown_flower") {
-                const colors = ["#ff85b3", "#fde047", "#c084fc", "#6ee7b7"];
-                for (let i = -2; i <= 2; i++) {
-                    ctx.fillStyle = colors[Math.abs(i) % colors.length];
-                    ctx.beginPath();
-                    ctx.arc(i * 13, -Math.abs(i) * 2, 8, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = "#fffbeb";
-                    ctx.beginPath();
-                    ctx.arc(i * 13, -Math.abs(i) * 2, 3, 0, Math.PI * 2);
-                    ctx.fill();
+            /* Safe localStorage wrapper with in-memory fallback */
+            const memStore = new Map();
+            const storage = {
+                get(key) {
+                    try {
+                        if (window.localStorage) {
+                            const v = window.localStorage.getItem(key);
+                            if (v !== null) return v;
+                        }
+                    } catch (_) {}
+                    return memStore.has(key) ? memStore.get(key) : null;
+                },
+                set(key, val) {
+                    try {
+                        if (window.localStorage) window.localStorage.setItem(key, String(val));
+                    } catch (_) {}
+                    memStore.set(key, String(val));
+                },
+                remove(key) {
+                    try {
+                        if (window.localStorage) window.localStorage.removeItem(key);
+                    } catch (_) {}
+                    memStore.delete(key);
                 }
-            } else if (accId === "tiara") {
-                ctx.fillStyle = "#fcd34d";
-                ctx.strokeStyle = "#f59e0b";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(-22, 6);
-                ctx.lineTo(-18, -14);
-                ctx.lineTo(-6, -2);
-                ctx.lineTo(0, -18);
-                ctx.lineTo(6, -2);
-                ctx.lineTo(18, -14);
-                ctx.lineTo(22, 6);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-            } else if (accId === "pearls") {
-                for (let i = -4; i <= 4; i++) {
-                    ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#fce7f3";
-                    ctx.strokeStyle = "#f9a8d4";
-                    ctx.lineWidth = 1.5;
-                    ctx.beginPath();
-                    ctx.arc(i * 9, 76 + Math.abs(i) * 1.4, 5.5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                }
-            } else if (accId === "sunhat") {
-                ctx.fillStyle = "#fde68a";
-                ctx.strokeStyle = "#f59e0b";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.ellipse(0, 2, 38, 10, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(0, -4, 20, Math.PI, 0);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = "#ff6fa5";
-                ctx.fillRect(-20, -5, 40, 5);
-            } else if (accId === "butterfly") {
-                ctx.fillStyle = "#c084fc";
-                ctx.beginPath();
-                ctx.ellipse(-10, -4, 10, 7, -0.4, 0, Math.PI * 2);
-                ctx.ellipse(10, -4, 10, 7, 0.4, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = "#ff85b3";
-                ctx.beginPath();
-                ctx.ellipse(-8, 4, 7, 5, 0.3, 0, Math.PI * 2);
-                ctx.ellipse(8, 4, 7, 5, -0.3, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.restore();
-        }
-
-        function drawPig(pig, cx, cy, scale, isPenMini = false, facing = 1) {
-            const breed = pig.breed || PIG_BREEDS[0];
-            const bounceOffset = Math.sin((pig.happyBounce || 0) * Math.PI) * 16 * scale;
-            const idleBob = Math.sin(state.time * 3 + (pig.tailPhase || 0)) * 2.5 * scale;
-            const yBase = cy - bounceOffset + idleBob;
-
-            ctx.save();
-            ctx.translate(cx, yBase);
-            ctx.scale(scale * facing, scale);
-
-            // Ground shadow
-            ctx.fillStyle = "rgba(89, 38, 67, 0.14)";
-            ctx.beginPath();
-            ctx.ellipse(0, 76, 86, 16, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Curly tail on back-left
-            const wag = Math.sin(state.time * 7 + (pig.tailPhase || 0)) * 0.25;
-            ctx.save();
-            ctx.translate(-74, 6);
-            ctx.rotate(wag);
-            ctx.strokeStyle = breed.coatShade;
-            ctx.lineWidth = 5;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.bezierCurveTo(-16, -12, -22, 10, -10, 14);
-            ctx.stroke();
-            ctx.restore();
-
-            // Four stubby legs & socks
-            const legPositions = [-46, -22, 24, 48];
-            legPositions.forEach((lx, idx) => {
-                const step = isPenMini ? Math.sin(state.time * 8 + idx) * 3 : 0;
-                ctx.fillStyle = breed.coatShade;
-                ctx.beginPath();
-                ctx.roundRect(lx - 9, 44 + step, 18, 28, 8);
-                ctx.fill();
-
-                ctx.fillStyle = breed.sockColor;
-                ctx.beginPath();
-                ctx.roundRect(lx - 9, 60 + step, 18, 12, 6);
-                ctx.fill();
-            });
-
-            // Main rounded pig body
-            ctx.fillStyle = breed.coat;
-            ctx.strokeStyle = breed.coatShade;
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.ellipse(0, 12, 78, 56, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            // Breed pattern details
-            if (breed.hasSaddle) {
-                ctx.fillStyle = "#fff8fb";
-                ctx.beginPath();
-                ctx.roundRect(-24, -43, 48, 64, 14);
-                ctx.fill();
-            }
-            if (breed.hasSpots) {
-                ctx.fillStyle = "rgba(232, 121, 155, 0.35)";
-                ctx.beginPath();
-                ctx.arc(-32, 4, 12, 0, Math.PI * 2);
-                ctx.arc(16, 22, 10, 0, Math.PI * 2);
-                ctx.arc(-8, -22, 9, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Head & face
-            ctx.fillStyle = breed.coat;
-            ctx.strokeStyle = breed.coatShade;
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.ellipse(26, -28, 48, 42, 0.08, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            // Chin wattles for Kunekune
-            if (breed.hasWattles) {
-                ctx.fillStyle = breed.snout;
-                ctx.beginPath();
-                ctx.ellipse(18, 12, 6, 10, 0.2, 0, Math.PI * 2);
-                ctx.ellipse(36, 14, 6, 10, -0.2, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Fluffy tuft on top of head
-            if (breed.hasTuft) {
-                ctx.fillStyle = "#fff7ed";
-                ctx.beginPath();
-                ctx.arc(18, -69, 9, 0, Math.PI * 2);
-                ctx.arc(28, -72, 10, 0, Math.PI * 2);
-                ctx.arc(37, -68, 8, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Ears (perky or floppy)
-            const earTilt = Math.sin(state.time * 4 + (pig.tailPhase || 0)) * 0.08;
-            ctx.save();
-            ctx.translate(4, -56);
-            ctx.rotate((breed.earStyle === "floppy" ? 0.65 : -0.35) + earTilt);
-            ctx.fillStyle = breed.coatShade;
-            ctx.beginPath();
-            ctx.ellipse(0, -10, 13, 20, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            ctx.save();
-            ctx.translate(42, -58);
-            ctx.rotate((breed.earStyle === "floppy" ? 0.85 : 0.25) - earTilt);
-            ctx.fillStyle = breed.coatShade;
-            ctx.beginPath();
-            ctx.ellipse(0, -10, 13, 20, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            // Cute snout
-            ctx.fillStyle = breed.snout;
-            ctx.strokeStyle = breed.coatShade;
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.ellipse(54, -20, 19, 15, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#8c3b5c";
-            ctx.beginPath();
-            ctx.ellipse(49, -20, 3.5, 5.5, 0, 0, Math.PI * 2);
-            ctx.ellipse(60, -20, 3.5, 5.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Eyes & rosy cheeks
-            ctx.fillStyle = "rgba(255, 111, 165, 0.45)";
-            ctx.beginPath();
-            ctx.ellipse(18, -17, 10, 6, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#2d1424";
-            if (pig.isBlinking) {
-                ctx.strokeStyle = "#2d1424";
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.moveTo(22, -32);
-                ctx.lineTo(32, -32);
-                ctx.stroke();
-            } else {
-                ctx.beginPath();
-                ctx.arc(27, -32, 6, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = "#ffffff";
-                ctx.beginPath();
-                ctx.arc(25, -34, 2.2, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Happy smile
-            ctx.strokeStyle = "#5c2b47";
-            ctx.lineWidth = 2.5;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.arc(36, -12, 8, 0.15 * Math.PI, 0.85 * Math.PI);
-            ctx.stroke();
-
-            // Dirt, debris, thorns & first-aid scrapes when in spa view
-            if (!isPenMini) {
-                const baseR = 96;
-
-                // Liquid mud patches
-                for (const m of pig.mudPatches) {
-                    if (m.cleanliness >= 1) continue;
-                    const alpha = (1 - m.cleanliness) * 0.82;
-                    ctx.fillStyle = `rgba(139, 94, 60, ${alpha.toFixed(2)})`;
-                    ctx.beginPath();
-                    ctx.arc(m.dx * baseR, m.dy * baseR, m.r * (1 - m.cleanliness * 0.35), 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // Hardened mud crusts (turn into soapy suds as softened)
-                for (const c of pig.crusts) {
-                    if (c.washed) continue;
-                    const mx = c.dx * baseR;
-                    const my = c.dy * baseR;
-                    if (c.softness > 0.25) {
-                        ctx.fillStyle = `rgba(255, 255, 255, ${(0.55 + c.softness * 0.35).toFixed(2)})`;
-                        ctx.beginPath();
-                        ctx.arc(mx, my, c.rx * 0.65, 0, Math.PI * 2);
-                        ctx.arc(mx + 10, my - 5, c.rx * 0.45, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                    const crustAlpha = Math.max(0.15, 1 - c.softness);
-                    ctx.fillStyle = `rgba(110, 68, 38, ${crustAlpha.toFixed(2)})`;
-                    ctx.strokeStyle = `rgba(74, 42, 20, ${crustAlpha.toFixed(2)})`;
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.ellipse(mx, my, c.rx * 0.62, c.ry * 0.62, 0.2, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                }
-
-                // Twigs, leaves & burrs
-                for (const d of pig.debris) {
-                    if (d.removed) continue;
-                    ctx.save();
-                    ctx.translate(d.dx * baseR, d.dy * baseR);
-                    ctx.rotate(d.angle);
-                    if (d.kind === "twig") {
-                        ctx.strokeStyle = "#78350f";
-                        ctx.lineWidth = 4;
-                        ctx.lineCap = "round";
-                        ctx.beginPath();
-                        ctx.moveTo(-14, 0);
-                        ctx.lineTo(14, 0);
-                        ctx.moveTo(2, 0);
-                        ctx.lineTo(9, -8);
-                        ctx.stroke();
-                    } else if (d.kind === "leaf") {
-                        ctx.fillStyle = "#4ade80";
-                        ctx.beginPath();
-                        ctx.ellipse(0, 0, 12, 6, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                    } else {
-                        ctx.fillStyle = "#a16207";
-                        ctx.beginPath();
-                        ctx.arc(0, 0, 8, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                    ctx.restore();
-                }
-
-                // Rose thorns / splinters
-                for (const t of pig.thorns) {
-                    if (t.pulled) continue;
-                    ctx.save();
-                    ctx.translate(t.dx * baseR, t.dy * baseR);
-                    ctx.rotate(t.angle);
-                    ctx.fillStyle = "#be123c";
-                    ctx.beginPath();
-                    ctx.moveTo(-4, 0);
-                    ctx.lineTo(14, -3);
-                    ctx.lineTo(-4, 4);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.restore();
-                }
-
-                // Pink scrapes & applied bandages
-                for (const s of pig.scrapes) {
-                    const sx = s.dx * baseR;
-                    const sy = s.dy * baseR;
-                    if (!s.bandaged) {
-                        ctx.fillStyle = s.sprayed ? "rgba(192, 132, 252, 0.45)" : "rgba(244, 63, 94, 0.72)";
-                        ctx.beginPath();
-                        ctx.ellipse(sx, sy, 10, 6, 0.3, 0, Math.PI * 2);
-                        ctx.fill();
-                    } else {
-                        ctx.fillStyle = s.shape === "heart" ? "#ff6fa5" : "#fcd34d";
-                        ctx.strokeStyle = "#ffffff";
-                        ctx.lineWidth = 2;
-                        ctx.beginPath();
-                        ctx.roundRect(sx - 13, sy - 7, 26, 14, 6);
-                        ctx.fill();
-                        ctx.stroke();
-                        ctx.fillStyle = "#ffffff";
-                        ctx.font = "10px sans-serif";
-                        ctx.textAlign = "center";
-                        ctx.textBaseline = "middle";
-                        ctx.fillText(s.shape === "heart" ? "♥" : "★", sx, sy + 0.5);
-                    }
-                }
-            }
-
-            // Wet sheen or fluffy sparkle aura
-            if (pig.wetness > 0.25 && !isPenMini) {
-                ctx.strokeStyle = `rgba(125, 211, 252, ${(pig.wetness * 0.45).toFixed(2)})`;
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.ellipse(0, 12, 81, 59, 0, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-
-            ctx.restore();
-
-            // Draw accessory above head
-            const acc = ACCESSORIES[pig.accessoryIndex || 0];
-            if (acc && acc.id !== "none") {
-                const accX = cx + (acc.id === "pearls" ? 8 * scale : 24 * scale * facing);
-                const accY = yBase - (acc.id === "pearls" ? 0 : 72 * scale);
-                drawAccessory(acc.id, accX, accY, scale);
-            }
-
-            // Name tag in Piggy Pen
-            if (isPenMini) {
-                ctx.save();
-                ctx.font = "bold 12px sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-                ctx.beginPath();
-                ctx.roundRect(cx - 38, yBase + 78 * scale, 76, 18, 9);
-                ctx.fill();
-                ctx.fillStyle = "#592643";
-                ctx.fillText(pig.name, cx, yBase + 90 * scale);
-                ctx.restore();
-            }
-        }
-
-        /* Draw interactive curved Water Pipe hose aimed toward pointer in Spa view */
-        function drawActiveToolCursor() {
-            if (state.view !== "spa" || !state.pointer.active) return;
-            const px = state.pointer.x;
-            const py = state.pointer.y;
-
-            if (state.activeTool === "pipe") {
-                const startX = Math.max(28, viewW * 0.14);
-                const startY = Math.max(70, viewH * 0.24);
-                const ctrlX = (startX + px) * 0.5;
-                const ctrlY = Math.min(startY, py) - 55;
-
-                ctx.save();
-                ctx.strokeStyle = "#38bdf8";
-                ctx.lineWidth = 10;
-                ctx.lineCap = "round";
-                ctx.beginPath();
-                ctx.moveTo(startX, startY);
-                ctx.quadraticCurveTo(ctrlX, ctrlY, px - 14, py - 14);
-                ctx.stroke();
-
-                ctx.strokeStyle = "#bae6fd";
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.moveTo(startX, startY);
-                ctx.quadraticCurveTo(ctrlX, ctrlY, px - 14, py - 14);
-                ctx.stroke();
-
-                ctx.fillStyle = "#0284c7";
-                ctx.beginPath();
-                ctx.arc(px - 10, py - 10, 9, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            } else {
-                const iconMap = {
-                    comb: "🪮",
-                    sponge: "🧼",
-                    spray: "🧴",
-                    bandage: "🩹",
-                    dryer: "💨",
-                    crown: "👑"
-                };
-                const icon = iconMap[state.activeTool] || "✨";
-                ctx.save();
-                ctx.font = "26px sans-serif";
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillText(icon, px, py);
-                ctx.restore();
-            }
-        }
-
-        function updateAndDrawPen(dt) {
-            // Update treats & check if a pig eats one
-            for (let i = penState.treats.length - 1; i >= 0; i--) {
-                const tr = penState.treats[i];
-                if (tr.y < tr.targetY) {
-                    tr.y = Math.min(tr.targetY, tr.y + tr.vy * 60 * dt);
-                }
-                for (const p of penState.pigs) {
-                    const px = p.nx * viewW;
-                    const py = p.ny * viewH;
-                    if (Math.hypot(px - tr.x, py - tr.y) < 58) {
-                        p.happyBounce = 0.85;
-                        audio.playPop(700);
-                        spawnBurst(tr.x, tr.y - 12, "heart", 8);
-                        addFloatingText(tr.x, tr.y - 24, "Yummy! 💖");
-                        penState.treats.splice(i, 1);
-                        break;
-                    }
-                }
-            }
-
-            // Draw treats
-            ctx.save();
-            ctx.font = "24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            for (const tr of penState.treats) {
-                ctx.fillText(tr.emoji, tr.x, tr.y);
-            }
-            ctx.restore();
-
-            // Roam and render pigs in the pen
-            const miniScale = Math.max(0.45, Math.min(0.75, pigCenter.scale * 0.62));
-            for (const p of penState.pigs) {
-                p.nx += p.vx * dt;
-                if (p.nx < 0.14) {
-                    p.nx = 0.14;
-                    p.vx = Math.abs(p.vx);
-                } else if (p.nx > 0.86) {
-                    p.nx = 0.86;
-                    p.vx = -Math.abs(p.vx);
-                }
-                if (p.happyBounce > 0) {
-                    p.happyBounce = Math.max(0, p.happyBounce - dt * 1.6);
-                }
-                const facing = p.vx >= 0 ? 1 : -1;
-                drawPig(p, p.nx * viewW, p.ny * viewH, miniScale, true, facing);
-            }
-        }
-
-        function updateAndDrawParticles(dt) {
-            for (let i = state.particles.length - 1; i >= 0; i--) {
-                const pt = state.particles[i];
-                pt.life += dt * 60;
-                pt.x += pt.vx;
-                pt.y += pt.vy;
-                if (pt.kind === "water") pt.vy += 0.12;
-                pt.alpha = Math.max(0, 1 - pt.life / pt.maxLife);
-
-                if (pt.life >= pt.maxLife) {
-                    state.particles.splice(i, 1);
-                    continue;
-                }
-
-                ctx.save();
-                ctx.globalAlpha = pt.alpha;
-                if (pt.kind === "bubble") {
-                    ctx.fillStyle = pt.color;
-                    ctx.strokeStyle = "#ffffff";
-                    ctx.lineWidth = 1.5;
-                    ctx.beginPath();
-                    ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                } else if (pt.kind === "water") {
-                    ctx.fillStyle = "#38bdf8";
-                    ctx.beginPath();
-                    ctx.arc(pt.x, pt.y, pt.size * 0.65, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (pt.kind === "mist") {
-                    ctx.fillStyle = "rgba(192, 132, 252, 0.55)";
-                    ctx.beginPath();
-                    ctx.arc(pt.x, pt.y, pt.size * 0.85, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    ctx.font = Math.round(pt.size * 2) + "px sans-serif";
-                    ctx.textAlign = "center";
-                    ctx.textBaseline = "middle";
-                    ctx.fillText(pt.kind === "heart" ? "💖" : "✨", pt.x, pt.y);
-                }
-                ctx.restore();
-            }
-
-            for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
-                const ft = state.floatingTexts[i];
-                ft.life += dt * 60;
-                ft.y += ft.vy;
-                ft.alpha = Math.max(0, 1 - ft.life / ft.maxLife);
-                if (ft.life >= ft.maxLife) {
-                    state.floatingTexts.splice(i, 1);
-                    continue;
-                }
-                ctx.save();
-                ctx.globalAlpha = ft.alpha;
-                ctx.font = "bold 14px sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillStyle = "#9d174d";
-                ctx.fillText(ft.text, ft.x, ft.y);
-                ctx.restore();
-            }
-        }
-
-        /* Main animation loop */
-        let lastFrameTime = performance.now();
-        function frame(now) {
-            try {
-                const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
-                lastFrameTime = now;
-                state.time += dt;
-
-                drawBackground();
-
-                if (state.view === "spa" && state.pig) {
-                    const pig = state.pig;
-                    pig.blinkTimer -= dt;
-                    if (pig.blinkTimer <= 0) {
-                        pig.isBlinking = !pig.isBlinking;
-                        pig.blinkTimer = pig.isBlinking ? 0.14 : (2.1 + Math.random() * 2.2);
-                    }
-                    if (pig.happyBounce > 0) {
-                        pig.happyBounce = Math.max(0, pig.happyBounce - dt * 1.4);
-                    }
-                    if (state.pointer.down) {
-                        applyActiveToolAt(state.pointer.x, state.pointer.y, dt);
-                    }
-                    drawPig(pig, pigCenter.x, pigCenter.y, pigCenter.scale, false, 1);
-                    drawActiveToolCursor();
-                } else {
-                    updateAndDrawPen(dt);
-                }
-
-                updateAndDrawParticles(dt);
-            } catch (err) {
-                showErrorBanner(err && err.message ? err.message : "Render error");
-            }
-            requestAnimationFrame(frame);
-        }
-
-        /* Pointer & UI event wiring */
-        function getCanvasCoords(clientX, clientY) {
-            const rect = canvas.getBoundingClientRect();
-            return {
-                x: clientX - rect.left,
-                y: clientY - rect.top
             };
-        }
 
-        canvas.addEventListener("pointerdown", function (e) {
-            audio.resume();
-            const pt = getCanvasCoords(e.clientX, e.clientY);
-            state.pointer.x = pt.x;
-            state.pointer.y = pt.y;
-            state.pointer.prevX = pt.x;
-            state.pointer.prevY = pt.y;
-            state.pointer.active = true;
-            state.pointer.down = true;
+            const LAST_ANIMAL_KEY = "sparkle_piggy_2d_last_animal_v1";
+            const PEN_ANIMALS_KEY = "sparkle_piggy_2d_pen_animals_v1";
 
-            if (state.view === "pen") {
-                for (const p of penState.pigs) {
-                    const px = p.nx * viewW;
-                    const py = p.ny * viewH;
-                    if (Math.hypot(pt.x - px, pt.y - py) < 56) {
-                        p.happyBounce = 0.85;
-                        audio.playOink();
-                        spawnBurst(px, py - 20, "heart", 6);
-                        addFloatingText(px, py - 38, `${p.name} loves pets! 💕`);
-                        break;
+            /* Animal breeds: Pigs, Little Rabbits, Little Ducks, Little Chicks */
+            const BREEDS = [
+                { id: "teacup", species: "pig", speciesLabel: "Piglet", name: "Teacup Micro Pig", coat: "#ffb5cf", coatDark: "#ec82ab", snout: "#ff88b5", ear: "#e57a9f", sock: "#ffd8e8", hoof: "#d48d9f", earStyle: "perky", pattern: "freckles", scale: 0.94, pitch: 1.18 },
+                { id: "berkshire", species: "pig", speciesLabel: "Piglet", name: "Berkshire Belle", coat: "#564366", coatDark: "#3b2c47", snout: "#f9c2d6", ear: "#3b2c47", sock: "#fff8fb", hoof: "#3b2c47", earStyle: "perky", pattern: "berkshire", scale: 1.0, pitch: 0.96 },
+                { id: "hampshire", species: "pig", speciesLabel: "Piglet", name: "Hampshire Princess", coat: "#473654", coatDark: "#2f2238", snout: "#fbc4d8", ear: "#2f2238", sock: "#fff8fb", hoof: "#3a2b45", earStyle: "perky", pattern: "saddle", scale: 1.02, pitch: 0.94 },
+                { id: "kunekune", species: "pig", speciesLabel: "Piglet", name: "Kunekune Fluff", coat: "#f8dfb6", coatDark: "#e3be88", snout: "#ffacc4", ear: "#e3be88", sock: "#f5d7a8", hoof: "#c69c66", earStyle: "floppy", pattern: "kunekune", hasTuft: true, scale: 1.0, pitch: 1.04 },
+                { id: "gloucester", species: "pig", speciesLabel: "Piglet", name: "Gloucestershire Spot", coat: "#fff6eb", coatDark: "#e8d4be", snout: "#ffa6c4", ear: "#e8d4be", sock: "#fce7f3", hoof: "#d4b396", earStyle: "floppy", pattern: "spots", scale: 1.02, pitch: 1.0 },
+                { id: "tamworth", species: "pig", speciesLabel: "Piglet", name: "Tamworth Ginger", coat: "#eb8e5d", coatDark: "#ca6c3c", snout: "#ffaac4", ear: "#ca6c3c", sock: "#f5ad84", hoof: "#a6542e", earStyle: "perky", pattern: "ginger", hasTuft: true, scale: 1.0, pitch: 0.98 },
+                { id: "holland_lop", species: "rabbit", speciesLabel: "Little Rabbit", name: "Holland Lop Bunny", coat: "#fff7fb", coatDark: "#ebd8e4", snout: "#ff9ec4", ear: "#f5d0e3", sock: "#fffafc", hoof: "#ffd6e6", earStyle: "floppy", pattern: "freckles", scale: 0.92, pitch: 1.26 },
+                { id: "velvet_bunny", species: "rabbit", speciesLabel: "Little Rabbit", name: "Lavender Cottontail", coat: "#e6d5fa", coatDark: "#c6aee8", snout: "#ffa3c7", ear: "#d5bef5", sock: "#faf5ff", hoof: "#f5d0fe", earStyle: "perky", pattern: "kunekune", scale: 0.94, pitch: 1.22 },
+                { id: "pekin_duckling", species: "duck", speciesLabel: "Little Duck", name: "Sunny Pekin Duckling", coat: "#fef08a", coatDark: "#fde047", snout: "#fb923c", ear: "#fde047", sock: "#fb923c", hoof: "#f97316", earStyle: "perky", pattern: "kunekune", scale: 0.9, pitch: 1.15 },
+                { id: "mint_duckling", species: "duck", speciesLabel: "Little Duck", name: "Meadow Pond Duckling", coat: "#d9f99d", coatDark: "#bef264", snout: "#fb923c", ear: "#bef264", sock: "#fb923c", hoof: "#f97316", earStyle: "perky", pattern: "spots", scale: 0.9, pitch: 1.18 },
+                { id: "canary_chick", species: "chick", speciesLabel: "Little Chick", name: "Fluffy Golden Chick", coat: "#fde047", coatDark: "#facc15", snout: "#fb923c", ear: "#facc15", sock: "#fb923c", hoof: "#f97316", earStyle: "perky", pattern: "freckles", hasTuft: true, scale: 0.85, pitch: 1.35 },
+                { id: "peach_chick", species: "chick", speciesLabel: "Little Chick", name: "Peach Blossom Chick", coat: "#fed7aa", coatDark: "#fdba74", snout: "#fb923c", ear: "#fdba74", sock: "#fb923c", hoof: "#f97316", earStyle: "perky", pattern: "ginger", hasTuft: true, scale: 0.85, pitch: 1.32 }
+            ];
+
+            const NAMES = [
+                "Rosie", "Peaches", "Mochi", "Cupcake", "Poppy", "Clover",
+                "Biscuit", "Pippa", "Lulu", "Honeydew", "Dottie", "Muffin"
+            ];
+
+            const PRESETS = {
+                garden: { id: "garden", label: "Garden (Light)", items: 4, mud: 5 },
+                forest: { id: "forest", label: "Forest (Moderate)", items: 8, mud: 10 },
+                bramble: { id: "bramble", label: "Bramble (Heavy)", items: 12, mud: 15 }
+            };
+
+            const ACCESSORIES = [
+                { id: "none", label: "Natural Coat", icon: "✨" },
+                { id: "bow", label: "Pink Satin Bow", icon: "🎀" },
+                { id: "crown", label: "Flower Crown", icon: "🌸" },
+                { id: "tiara", label: "Golden Tiara", icon: "👑" },
+                { id: "pearls", label: "Pearl Collar", icon: "📿" },
+                { id: "sunhat", label: "Pastel Sunhat", icon: "👒" },
+                { id: "butterfly", label: "Butterfly Clips", icon: "🦋" }
+            ];
+
+            /* Synthesized Web Audio sound effects */
+            function createSpaAudio() {
+                let ctx = null;
+                let muted = false;
+
+                function ensureCtx() {
+                    if (muted) return null;
+                    try {
+                        if (!ctx) {
+                            const AC = window.AudioContext || window.webkitAudioContext;
+                            if (AC) ctx = new AC();
+                        }
+                        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+                    } catch (_) {}
+                    return ctx;
+                }
+
+                function tone(freq, dur, type = "sine", gainVal = 0.045, slideTo = null) {
+                    const c = ensureCtx();
+                    if (!c) return;
+                    try {
+                        const now = c.currentTime;
+                        const osc = c.createOscillator();
+                        const g = c.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, now);
+                        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+                        g.gain.setValueAtTime(gainVal, now);
+                        g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+                        osc.connect(g);
+                        g.connect(c.destination);
+                        osc.start(now);
+                        osc.stop(now + dur + 0.01);
+                    } catch (_) {}
+                }
+
+                return {
+                    resume: ensureCtx,
+                    playClick() { tone(620, 0.05, "triangle", 0.04, 780); },
+                    playPop(freq = 680) { tone(freq, 0.09, "sine", 0.055, freq * 1.35); },
+                    playScrub() { tone(370 + Math.random() * 130, 0.045, "triangle", 0.025, 520); },
+                    playWater() { tone(780 + Math.random() * 240, 0.045, "sine", 0.02, 1100); },
+                    playOink(pitch = 1.0) { tone(270 * pitch, 0.13, "sawtooth", 0.032, 390 * pitch); },
+                    playChime() {
+                        tone(587.33, 0.14, "triangle", 0.05, 587.33);
+                        setTimeout(() => tone(880, 0.22, "triangle", 0.05, 880), 90);
+                    },
+                    toggleMute() {
+                        muted = !muted;
+                        return muted;
+                    }
+                };
+            }
+
+            const audio = createSpaAudio();
+
+            /* DOM References */
+            const tabSpa = document.getElementById("tabSpa");
+            const tabPen = document.getElementById("tabPen");
+            const penCountEl = document.getElementById("penCount");
+            const pigNameDisplay = document.getElementById("pigNameDisplay");
+            const pigBreedDisplay = document.getElementById("pigBreedDisplay");
+            const pigDirtTag = document.getElementById("pigDirtTag");
+            const progressBarFill = document.getElementById("progressBarFill");
+            const progressText = document.getElementById("progressText");
+            const sceneSelect = document.getElementById("sceneSelect");
+            const sendToPenBtn = document.getElementById("sendToPenBtn");
+            const nextPigBtn = document.getElementById("nextPigBtn");
+            const muteBtn = document.getElementById("muteBtn");
+            const hintBanner = document.getElementById("hintBanner");
+            const arrivalBadge = document.getElementById("arrivalBadge");
+            const cameraPills = document.getElementById("cameraPills");
+            const bellyRollBtn = document.getElementById("bellyRollBtn");
+            const spaToolbar = document.getElementById("spaToolbar");
+            const penControls = document.getElementById("penControls");
+
+            /* App State */
+            const state = {
+                view: "spa",
+                tool: "pipe",
+                preset: sceneSelect?.value || "forest",
+                viewAngle: "front", // front | left | right | back
+                bellyRolled: false,
+                bellyBlend: 0,
+                accIndex: 0,
+                wetness: 0.35,
+                fluffiness: 0,
+                celebrated: false,
+                isPointerDown: false,
+                lastPointer: { x: 0, y: 0 },
+                time: 0,
+                hopBounce: 0
+            };
+
+            let currentAnimal = pickNonRepeatingAnimal();
+            let items = [];
+            let mudSpots = [];
+            let foamPuffs = [];
+            let particles = [];
+            let toasts = [];
+            let penAnimals = [];
+            let penTreats = [];
+
+            function pickNonRepeatingAnimal() {
+                const lastKey = storage.get(LAST_ANIMAL_KEY);
+                const pool = [];
+                for (const b of BREEDS) {
+                    for (const n of NAMES) {
+                        const key = b.id + "::" + n;
+                        if (key !== lastKey) pool.push({ breed: b, name: n, key });
                     }
                 }
-            } else {
-                handleTapAction(pt.x, pt.y);
-                applyActiveToolAt(pt.x, pt.y, 0.04);
+                const list = pool.length > 0 ? pool : [{ breed: BREEDS[0], name: NAMES[0], key: "teacup::Rosie" }];
+                const chosen = list[Math.floor(Math.random() * list.length)];
+                storage.set(LAST_ANIMAL_KEY, chosen.key);
+                return chosen;
             }
-        });
 
-        canvas.addEventListener("pointermove", function (e) {
-            const pt = getCanvasCoords(e.clientX, e.clientY);
-            state.pointer.prevX = state.pointer.x;
-            state.pointer.prevY = state.pointer.y;
-            state.pointer.x = pt.x;
-            state.pointer.y = pt.y;
-            state.pointer.active = true;
-        });
+            let arrivalTimer = null;
+            function showArrivalPill(chosen) {
+                if (!arrivalBadge) return;
+                arrivalBadge.textContent = `✨ ${chosen.name} (${chosen.breed.speciesLabel} • ${chosen.breed.name}) arrived!`;
+                arrivalBadge.classList.add("visible");
+                if (arrivalTimer) clearTimeout(arrivalTimer);
+                arrivalTimer = setTimeout(() => arrivalBadge.classList.remove("visible"), 2400);
+            }
 
-        function releasePointer() {
-            state.pointer.down = false;
-        }
+            function buildAnimalMess() {
+                const cfg = PRESETS[state.preset] || PRESETS.forest;
+                items = [];
+                mudSpots = [];
+                foamPuffs = [];
 
-        canvas.addEventListener("pointerup", releasePointer);
-        canvas.addEventListener("pointercancel", releasePointer);
-        canvas.addEventListener("pointerleave", function () {
-            state.pointer.down = false;
-            state.pointer.active = false;
-        });
+                const kinds = ["debris", "crust", "thorn", "scrape"];
+                for (let i = 0; i < cfg.items; i++) {
+                    const kind = kinds[i % kinds.length];
+                    const isBelly = i % 3 === 0;
+                    items.push({
+                        kind,
+                        isBelly,
+                        nx: (Math.random() - 0.5) * 1.25,
+                        ny: isBelly ? (0.35 + Math.random() * 0.42) : (-0.55 + Math.random() * 0.85),
+                        soft: 0,
+                        sprayed: false,
+                        done: false,
+                        rot: (Math.random() - 0.5) * 1.2
+                    });
+                }
 
-        document.querySelectorAll(".tool-btn").forEach(btn => {
-            btn.addEventListener("click", function () {
-                audio.resume();
-                audio.playClick();
-                state.activeTool = btn.getAttribute("data-tool") || "pipe";
+                for (let i = 0; i < cfg.mud; i++) {
+                    const isBelly = i % 3 === 0;
+                    mudSpots.push({
+                        nx: (Math.random() - 0.5) * 1.38,
+                        ny: isBelly ? (0.3 + Math.random() * 0.48) : (-0.6 + Math.random() * 0.92),
+                        r: 16 + Math.random() * 14,
+                        alpha: 0.85
+                    });
+                }
+
+                state.wetness = 0.35;
+                state.fluffiness = 0;
+                state.accIndex = 0;
+                state.bellyRolled = false;
+                state.celebrated = false;
+
+                if (bellyRollBtn) {
+                    bellyRollBtn.textContent = "🐾 Belly Roll";
+                    bellyRollBtn.style.background = "#f3e8ff";
+                    bellyRollBtn.style.color = "#6b21a8";
+                }
+
+                if (pigNameDisplay) pigNameDisplay.textContent = currentAnimal.name;
+                if (pigBreedDisplay) pigBreedDisplay.textContent = `${currentAnimal.breed.speciesLabel} • ${currentAnimal.breed.name}`;
+                if (pigDirtTag) pigDirtTag.textContent = "• " + cfg.label;
                 updateProgressAndHints();
-            });
-        });
+            }
 
-        tabSpa.addEventListener("click", () => {
-            audio.resume();
-            audio.playClick();
-            switchView("spa");
-        });
+            function spawnNextAnimal(announce = true) {
+                currentAnimal = pickNonRepeatingAnimal();
+                buildAnimalMess();
+                if (announce) showArrivalPill(currentAnimal);
+            }
 
-        tabPen.addEventListener("click", () => {
-            audio.resume();
-            audio.playClick();
-            switchView("pen");
-        });
+            function getRecommendedTool() {
+                if (items.some(it => !it.done && (it.kind === "debris" || it.kind === "thorn"))) return "comb";
+                if (items.some(it => !it.done && it.kind === "crust" && it.soft < 0.9)) return "sponge";
+                if (items.some(it => !it.done && it.kind === "crust") || mudSpots.some(m => m.alpha > 0.14)) return "pipe";
+                if (items.some(it => it.kind === "scrape" && !it.sprayed)) return "spray";
+                if (items.some(it => it.kind === "scrape" && it.sprayed && !it.done)) return "bandage";
+                if (state.wetness > 0.25 && state.fluffiness < 0.75) return "dryer";
+                return null;
+            }
 
-        sceneSelect.addEventListener("change", function () {
-            audio.resume();
-            audio.playClick();
-            state.scene = sceneSelect.value;
-            if (state.scene === "bramble" && state.pig) {
-                // Ensure at least one thorn or scrape in Bramble scene for clinic play
-                if (state.pig.thorns.length === 0 && state.pig.scrapes.length === 0) {
-                    state.pig.thorns.push({ dx: 0.15, dy: -0.1, angle: 0.4, pulled: false });
-                    state.pig.scrapes.push({ dx: -0.2, dy: 0.15, sprayed: false, bandaged: false, shape: "heart" });
+            function computeProgress() {
+                let total = mudSpots.length + 1;
+                let done = 0;
+
+                for (const m of mudSpots) {
+                    done += Math.max(0, Math.min(1, 1 - m.alpha / 0.85));
+                }
+                for (const it of items) {
+                    if (it.kind === "scrape") {
+                        total += 2;
+                        done += (it.sprayed ? 1 : 0) + (it.done ? 1 : 0);
+                    } else if (it.kind === "crust") {
+                        total += 1;
+                        done += it.done ? 1 : it.soft * 0.45;
+                    } else {
+                        total += 1;
+                        done += it.done ? 1 : 0;
+                    }
+                }
+                const dryScore = state.wetness < 0.22 ? 1 : Math.max(0, 1 - state.wetness * 0.75);
+                done += Math.min(1, Math.max(state.fluffiness, dryScore));
+
+                if (total <= 0) return 100;
+                const pct = Math.round((done / total) * 100);
+                if (pct >= 99 && getRecommendedTool() !== null) return 98;
+                return Math.max(0, Math.min(100, pct));
+            }
+
+            function addToast(x, y, text) {
+                toasts.push({ x, y, vy: -38, text, life: 0, maxLife: 1.05 });
+            }
+
+            function spawnParticles(x, y, kind, count = 5) {
+                const palette = {
+                    water: "#38bdf8",
+                    bubble: "#ffffff",
+                    mist: "#c084fc",
+                    sparkle: "#facc15",
+                    heart: "#ff5c93"
+                };
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: x + (Math.random() - 0.5) * 16,
+                        y: y + (Math.random() - 0.5) * 16,
+                        vx: (Math.random() - 0.5) * 110,
+                        vy: (kind === "water" ? 30 : -45) - Math.random() * 65,
+                        r: kind === "bubble" ? 5 + Math.random() * 4 : 3.5 + Math.random() * 2.5,
+                        color: palette[kind] || "#ffffff",
+                        life: 0,
+                        maxLife: 0.45 + Math.random() * 0.3
+                    });
+                }
+            }
+
+            function updateProgressAndHints() {
+                const pct = computeProgress();
+                if (progressBarFill) progressBarFill.style.width = pct + "%";
+                if (progressText) progressText.textContent = pct + "%";
+
+                const ready = pct >= 100;
+                if (sendToPenBtn) {
+                    sendToPenBtn.disabled = !ready;
+                    sendToPenBtn.classList.toggle("send-ready", ready);
+                }
+
+                const rec = getRecommendedTool();
+                document.querySelectorAll(".tool-btn").forEach(btn => {
+                    const t = btn.getAttribute("data-tool");
+                    btn.classList.toggle("active", t === state.tool);
+                    btn.classList.toggle("recommended", t === rec);
+                });
+
+                if (ready) {
+                    if (!state.celebrated) {
+                        state.celebrated = true;
+                        state.hopBounce = 1.0;
+                        audio.playChime();
+                        const w = canvas.clientWidth || 600;
+                        const h = canvas.clientHeight || 400;
+                        spawnParticles(w * 0.5, h * 0.48, "sparkle", 18);
+                        spawnParticles(w * 0.5, h * 0.44, "heart", 10);
+                        addToast(w * 0.5, h * 0.34, "Sparkly & Healed! ✨");
+                    }
+                    if (hintBanner) {
+                        hintBanner.textContent = `💖 ${currentAnimal.name} is 100% clean! Tap "Send to Pen!" or try 👑 Dress-Up!`;
+                    }
+                } else if (hintBanner) {
+                    const bellyLeft = items.some(i => !i.done && i.isBelly) || mudSpots.some(m => m.alpha > 0.14 && m.ny > 0.25);
+                    const bellyNote = (bellyLeft && !state.bellyRolled) ? " (Tap 🐾 Belly Roll for tummy!)" : "";
+                    if (rec === "comb") hintBanner.textContent = "🪮 Brush/Pick twigs, leaves & rose thorns!" + bellyNote;
+                    else if (rec === "sponge") hintBanner.textContent = "🧼 Scrub hardened mud crusts into bubbles!" + bellyNote;
+                    else if (rec === "pipe") hintBanner.textContent = "🚿 Aim Water Hose to flush mud & suds!" + bellyNote;
+                    else if (rec === "spray") hintBanner.textContent = "🧴 Mist pink scrapes with Antiseptic!" + bellyNote;
+                    else if (rec === "bandage") hintBanner.textContent = "🩹 Place cute Bandages on treated scrapes!" + bellyNote;
+                    else if (rec === "dryer") hintBanner.textContent = "💨 Blow-Dry damp fur for a fluffy sheen!";
+                }
+            }
+
+            /* Geometry metrics for Spa stage */
+            function getSpaMetrics() {
+                const w = canvas.clientWidth || 640;
+                const h = canvas.clientHeight || 420;
+                const cx = w * 0.5;
+                const cy = h * 0.57;
+                const baseScale = Math.max(0.68, Math.min(1.25, Math.min(w / 620, h / 430))) * (currentAnimal.breed.scale || 1);
+                const rx = 116 * baseScale;
+                const ry = 72 * baseScale;
+                return { w, h, cx, cy, rx, ry, baseScale };
+            }
+
+            function applySpaToolAt(px, py, dt) {
+                const { cx, cy, rx, ry } = getSpaMetrics();
+                const nx = (px - cx) / rx;
+                const ny = (py - cy) / ry;
+
+                if (state.tool === "crown") {
+                    state.accIndex = (state.accIndex + 1) % ACCESSORIES.length;
+                    state.hopBounce = 0.7;
+                    audio.playPop(760);
+                    spawnParticles(px, py, "sparkle", 10);
+                    const acc = ACCESSORIES[state.accIndex];
+                    addToast(cx, cy - ry - 26, `${acc.icon} ${acc.label}!`);
+                    return;
+                }
+
+                if (state.tool === "comb") {
+                    let hitAny = false;
+                    let nearest = null;
+                    let nearestDist = Infinity;
+                    for (const it of items) {
+                        if (!it.done && (it.kind === "debris" || it.kind === "thorn")) {
+                            const d = Math.hypot(it.nx - nx, it.ny - ny);
+                            if (d < 0.44) {
+                                it.done = true;
+                                hitAny = true;
+                                state.hopBounce = Math.max(state.hopBounce, 0.5);
+                                audio.playPop(it.kind === "thorn" ? 740 : 640);
+                                spawnParticles(cx + it.nx * rx, cy + it.ny * ry, "sparkle", 7);
+                                addToast(cx + it.nx * rx, cy + it.ny * ry - 12, it.kind === "thorn" ? "Thorn out! ✨" : "Brushed! 🌿");
+                            } else if (d < nearestDist) {
+                                nearestDist = d;
+                                nearest = it;
+                            }
+                        }
+                    }
+                    if (!hitAny && nearest && nearestDist < 0.72) {
+                        nearest.done = true;
+                        hitAny = true;
+                        state.hopBounce = Math.max(state.hopBounce, 0.45);
+                        audio.playPop(680);
+                        spawnParticles(cx + nearest.nx * rx, cy + nearest.ny * ry, "sparkle", 6);
+                        addToast(cx + nearest.nx * rx, cy + nearest.ny * ry - 12, "Picked! ✨");
+                    } else if (!hitAny && Math.random() < 0.35) {
+                        spawnParticles(px, py, "sparkle", 2);
+                        audio.playScrub();
+                    }
+                    if (hitAny) updateProgressAndHints();
+                } else if (state.tool === "sponge") {
+                    let changed = false;
+                    for (const it of items) {
+                        if (!it.done && it.kind === "crust" && Math.hypot(it.nx - nx, it.ny - ny) < 0.44) {
+                            it.soft = Math.min(1, it.soft + dt * 1.7);
+                            changed = true;
+                        }
+                    }
+                    if (foamPuffs.length < 38) {
+                        foamPuffs.push({ nx, ny, r: 9 + Math.random() * 7, alpha: 0.88 });
+                        changed = true;
+                    }
+                    if (changed) {
+                        if (Math.random() < 0.45) spawnParticles(px, py, "bubble", 2);
+                        audio.playScrub();
+                        updateProgressAndHints();
+                    }
+                } else if (state.tool === "pipe") {
+                    spawnParticles(px, py, "water", 3);
+                    audio.playWater();
+                    state.wetness = Math.min(1, state.wetness + dt * 0.75);
+
+                    let changed = false;
+                    for (const it of items) {
+                        if (!it.done && it.kind === "crust" && Math.hypot(it.nx - nx, it.ny - ny) < 0.46) {
+                            const rate = it.soft >= 0.5 ? 1.85 : 0.55;
+                            it.soft = Math.min(1, it.soft + rate * dt);
+                            if (it.soft >= 1) {
+                                it.done = true;
+                                state.hopBounce = Math.max(state.hopBounce, 0.45);
+                                spawnParticles(cx + it.nx * rx, cy + it.ny * ry, "bubble", 6);
+                            }
+                            changed = true;
+                        }
+                    }
+                    for (const m of mudSpots) {
+                        if (m.alpha > 0 && Math.hypot(m.nx - nx, m.ny - ny) < 0.45) {
+                            m.alpha = Math.max(0, m.alpha - dt * 1.65);
+                            changed = true;
+                        }
+                    }
+                    for (let i = foamPuffs.length - 1; i >= 0; i--) {
+                        const fp = foamPuffs[i];
+                        if (Math.hypot(fp.nx - nx, fp.ny - ny) < 0.48) {
+                            fp.alpha -= dt * 2.2;
+                            if (fp.alpha <= 0) foamPuffs.splice(i, 1);
+                            changed = true;
+                        }
+                    }
+                    if (changed) updateProgressAndHints();
+                } else if (state.tool === "spray") {
+                    if (Math.random() < 0.5) {
+                        spawnParticles(px, py, "mist", 2);
+                        audio.playScrub();
+                    }
+                    for (const it of items) {
+                        if (it.kind === "scrape" && !it.sprayed && Math.hypot(it.nx - nx, it.ny - ny) < 0.45) {
+                            it.sprayed = true;
+                            state.hopBounce = Math.max(state.hopBounce, 0.45);
+                            audio.playPop(700);
+                            spawnParticles(cx + it.nx * rx, cy + it.ny * ry, "mist", 7);
+                            addToast(cx + it.nx * rx, cy + it.ny * ry - 12, "Antiseptic! 💜");
+                            updateProgressAndHints();
+                        }
+                    }
+                } else if (state.tool === "bandage") {
+                    for (const it of items) {
+                        if (it.kind === "scrape" && !it.done && Math.hypot(it.nx - nx, it.ny - ny) < 0.46) {
+                            if (!it.sprayed) {
+                                addToast(cx + it.nx * rx, cy + it.ny * ry - 12, "Spray first! 🧴");
+                                audio.playClick();
+                            } else {
+                                it.done = true;
+                                state.hopBounce = Math.max(state.hopBounce, 0.65);
+                                audio.playPop(820);
+                                spawnParticles(cx + it.nx * rx, cy + it.ny * ry, "heart", 7);
+                                addToast(cx + it.nx * rx, cy + it.ny * ry - 12, "Healed! 🩹");
+                                updateProgressAndHints();
+                            }
+                        }
+                    }
+                } else if (state.tool === "dryer") {
+                    if (Math.random() < 0.5) {
+                        spawnParticles(px, py, "sparkle", 2);
+                        audio.playScrub();
+                    }
+                    state.wetness = Math.max(0, state.wetness - dt * 1.15);
+                    state.fluffiness = Math.min(1, state.fluffiness + dt * 0.95);
                     updateProgressAndHints();
                 }
             }
-        });
 
-        sendToPenBtn.addEventListener("click", sendCurrentPigToPen);
+            /* Piggy Pen Persistence & Roaming */
+            function loadPenAnimals() {
+                try {
+                    const raw = storage.get(PEN_ANIMALS_KEY);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (!Array.isArray(parsed)) return;
+                    const w = canvas.clientWidth || 640;
+                    const h = canvas.clientHeight || 420;
+                    penAnimals = parsed.map((item, idx) => {
+                        const breed = BREEDS.find(b => b.id === item.breedId) || BREEDS[0];
+                        return {
+                            id: item.id || ("pen_" + idx),
+                            name: item.name || "Friend",
+                            breed,
+                            accIndex: Number.isFinite(item.accIndex) ? item.accIndex : 0,
+                            x: w * (0.22 + (idx % 4) * 0.18),
+                            y: h * (0.45 + (idx % 3) * 0.16),
+                            tx: w * (0.25 + Math.random() * 0.5),
+                            ty: h * (0.4 + Math.random() * 0.42),
+                            wait: 0.6 + Math.random() * 1.5,
+                            bounce: 0.6
+                        };
+                    });
+                    if (penCountEl) penCountEl.textContent = String(penAnimals.length);
+                } catch (_) {}
+            }
 
-        nextPigBtn.addEventListener("click", function () {
-            audio.resume();
-            audio.playClick();
-            spawnNewPig();
-        });
+            function savePenAnimals() {
+                const data = penAnimals.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    breedId: p.breed.id,
+                    accIndex: p.accIndex
+                }));
+                storage.set(PEN_ANIMALS_KEY, JSON.stringify(data));
+                if (penCountEl) penCountEl.textContent = String(penAnimals.length);
+            }
 
-        muteBtn.addEventListener("click", function () {
-            const isMuted = audio.toggleMute();
-            muteBtn.textContent = isMuted ? "🔇" : "🔊";
-        });
+            function sendCurrentToPen() {
+                if (computeProgress() < 100) return;
+                audio.resume();
+                audio.playChime();
+                const w = canvas.clientWidth || 640;
+                const h = canvas.clientHeight || 420;
+                penAnimals.push({
+                    id: "pen_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+                    name: currentAnimal.name,
+                    breed: currentAnimal.breed,
+                    accIndex: state.accIndex,
+                    x: w * (0.3 + Math.random() * 0.4),
+                    y: h * (0.45 + Math.random() * 0.3),
+                    tx: w * (0.25 + Math.random() * 0.5),
+                    ty: h * (0.42 + Math.random() * 0.38),
+                    wait: 0.5,
+                    bounce: 0.9
+                });
+                savePenAnimals();
+                switchView("pen");
+                addToast(w * 0.5, h * 0.25, `${currentAnimal.name} joined the Pen! 🏡`);
+                spawnNextAnimal(true);
+            }
 
-        dropStrawberryBtn.addEventListener("click", () => dropTreat("🍓"));
-        dropAppleBtn.addEventListener("click", () => dropTreat("🍎"));
-        clearPenBtn.addEventListener("click", clearPenPigs);
+            function dropTreat(kind, customX = null, customY = null) {
+                audio.resume();
+                audio.playPop(580);
+                const w = canvas.clientWidth || 640;
+                const h = canvas.clientHeight || 420;
+                const x = customX !== null ? customX : w * (0.2 + Math.random() * 0.6);
+                const y = customY !== null ? customY : h * (0.42 + Math.random() * 0.42);
+                penTreats.push({ kind, x, y });
+                spawnParticles(x, y, "sparkle", 6);
+            }
 
-        window.addEventListener("resize", resizeCanvas);
-        if (typeof ResizeObserver !== "undefined") {
-            const ro = new ResizeObserver(resizeCanvas);
-            ro.observe(container);
+            function clearPen() {
+                audio.resume();
+                audio.playClick();
+                penAnimals = [];
+                penTreats = [];
+                storage.remove(PEN_ANIMALS_KEY);
+                if (penCountEl) penCountEl.textContent = "0";
+                const w = canvas.clientWidth || 640;
+                const h = canvas.clientHeight || 420;
+                addToast(w * 0.5, h * 0.3, "Pen cleared! 🧹");
+            }
+
+            function switchView(nextView) {
+                state.view = nextView;
+                const isSpa = nextView === "spa";
+                tabSpa?.classList.toggle("active", isSpa);
+                tabSpa?.setAttribute("aria-selected", String(isSpa));
+                tabPen?.classList.toggle("active", !isSpa);
+                tabPen?.setAttribute("aria-selected", String(!isSpa));
+                spaToolbar?.classList.toggle("hidden-bar", !isSpa);
+                penControls?.classList.toggle("active", !isSpa);
+                if (hintBanner) hintBanner.style.display = isSpa ? "block" : "none";
+                if (cameraPills) cameraPills.style.display = isSpa ? "flex" : "none";
+                if (!isSpa) arrivalBadge?.classList.remove("visible");
+            }
+
+            /* 2D Shaded Character Renderer for Pigs, Little Rabbits, Little Ducks & Little Chicks */
+            function drawCute2DAnimal(opts) {
+                const {
+                    x, y, scale, breed, accIndex, rollBlend, viewAngle,
+                    walkPhase, bounce, isWet, isFluffy
+                } = opts;
+
+                ctx.save();
+                ctx.translate(x, y - bounce * 18);
+                ctx.scale(scale, scale);
+
+                const dirSign = viewAngle === "left" ? -1 : 1;
+                ctx.scale(dirSign, 1);
+
+                const bodyGrad = ctx.createRadialGradient(-16, -24, 12, 0, 0, 110);
+                bodyGrad.addColorStop(0, breed.coat);
+                bodyGrad.addColorStop(1, breed.coatDark);
+
+                // Legs or Webbed Feet
+                const legSwing = Math.sin(walkPhase) * 11 * (1 - rollBlend * 0.5);
+                const drawLeg = (lx, ly, swing) => {
+                    ctx.save();
+                    ctx.translate(lx, ly);
+                    ctx.rotate((swing * Math.PI) / 180);
+                    ctx.fillStyle = breed.coatDark;
+                    ctx.beginPath();
+                    ctx.roundRect(-11, 0, 22, 26, 9);
+                    ctx.fill();
+                    ctx.strokeStyle = "#592643";
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = breed.hoof;
+                    ctx.beginPath();
+                    ctx.roundRect(-12, 20, 24, 11, 6);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                };
+
+                if (breed.species === "duck" || breed.species === "chick") {
+                    drawLeg(-22, 34, legSwing);
+                    drawLeg(22, 34, -legSwing);
+                } else {
+                    drawLeg(-54, 30, legSwing);
+                    drawLeg(54, 30, -legSwing);
+                    drawLeg(-30, 36, -legSwing * 0.8);
+                    drawLeg(32, 36, legSwing * 0.8);
+                }
+
+                // Tail
+                ctx.save();
+                ctx.translate(-86, -12);
+                if (breed.species === "rabbit") {
+                    ctx.fillStyle = breed.sock;
+                    ctx.beginPath();
+                    ctx.arc(-8, 0, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = "#592643";
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                } else {
+                    ctx.strokeStyle = breed.coatDark;
+                    ctx.lineWidth = 4;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.arc(-10, -4, 9, 0.2, Math.PI * 1.85);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Torso
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath();
+                ctx.ellipse(0, 4, 92, 58, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = "#592643";
+                ctx.stroke();
+
+                // Breed saddle or spots on 2D body
+                if (breed.pattern === "saddle" && viewAngle !== "back") {
+                    ctx.fillStyle = "rgba(255, 250, 252, 0.72)";
+                    ctx.beginPath();
+                    ctx.ellipse(4, 2, 22, 54, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (breed.pattern === "spots") {
+                    ctx.fillStyle = "rgba(176, 112, 128, 0.36)";
+                    ctx.beginPath();
+                    ctx.ellipse(-25, -10, 16, 11, 0.2, 0, Math.PI * 2);
+                    ctx.ellipse(24, -14, 14, 10, -0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Belly highlight (more prominent when belly-rolled)
+                ctx.fillStyle = rollBlend > 0.3 ? "rgba(255, 232, 244, 0.88)" : "rgba(255, 255, 255, 0.28)";
+                ctx.beginPath();
+                ctx.ellipse(6, rollBlend > 0.3 ? -6 : 22, 62, rollBlend > 0.3 ? 36 : 22, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Wing for duck/chick
+                if (breed.species === "duck" || breed.species === "chick") {
+                    ctx.fillStyle = breed.coatDark;
+                    ctx.beginPath();
+                    ctx.ellipse(-4, 6, 30, 18, -0.25 + Math.sin(walkPhase) * 0.12, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = "#592643";
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                }
+
+                // Head
+                const hx = viewAngle === "back" ? -56 : 62;
+                const hy = -28;
+                ctx.save();
+                ctx.translate(hx, hy);
+
+                // Ears
+                if (breed.species === "rabbit") {
+                    ctx.save();
+                    ctx.translate(-6, -24);
+                    ctx.rotate(breed.earStyle === "floppy" ? 0.85 : -0.28);
+                    ctx.fillStyle = breed.ear;
+                    ctx.beginPath();
+                    ctx.ellipse(0, -24, 13, 30, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = "#592643";
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.restore();
+                } else if (breed.species !== "duck" && breed.species !== "chick") {
+                    ctx.save();
+                    ctx.translate(-4, -22);
+                    ctx.rotate(breed.earStyle === "floppy" ? 0.72 : -0.45);
+                    ctx.fillStyle = breed.ear;
+                    ctx.beginPath();
+                    ctx.moveTo(-12, 8);
+                    ctx.lineTo(0, -22);
+                    ctx.lineTo(13, 6);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = "#592643";
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Head dome
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, 38, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = "#592643";
+                ctx.stroke();
+
+                if (breed.hasTuft) {
+                    ctx.fillStyle = "#fff8eb";
+                    ctx.beginPath();
+                    ctx.arc(-4, -36, 9, 0, Math.PI * 2);
+                    ctx.arc(6, -34, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Snout / Beak / Eye (when not facing strictly back)
+                if (viewAngle !== "back") {
+                    if (breed.species === "duck" || breed.species === "chick") {
+                        ctx.fillStyle = breed.snout;
+                        ctx.beginPath();
+                        ctx.ellipse(34, 4, 16, breed.species === "duck" ? 10 : 8, 0.08, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = "#592643";
+                        ctx.lineWidth = 2.5;
+                        ctx.stroke();
+                    } else if (breed.species === "rabbit") {
+                        ctx.fillStyle = breed.snout;
+                        ctx.beginPath();
+                        ctx.ellipse(30, 2, 7, 5, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = breed.snout;
+                        ctx.beginPath();
+                        ctx.ellipse(32, 4, 15, 13, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = "#592643";
+                        ctx.lineWidth = 2.5;
+                        ctx.stroke();
+
+                        ctx.fillStyle = "#592643";
+                        ctx.beginPath();
+                        ctx.ellipse(29, 3, 2.6, 4.2, 0, 0, Math.PI * 2);
+                        ctx.ellipse(38, 3, 2.6, 4.2, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Rosy cheek & eye
+                    ctx.fillStyle = "rgba(255, 111, 165, 0.42)";
+                    ctx.beginPath();
+                    ctx.arc(12, 11, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = "#1f101a";
+                    ctx.beginPath();
+                    ctx.arc(12, -5, 5.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.arc(13.8, -7, 1.9, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Accessory icon
+                const acc = ACCESSORIES[accIndex % ACCESSORIES.length];
+                if (acc && acc.id !== "none" && viewAngle !== "back") {
+                    ctx.font = "24px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(acc.icon, 2, -38);
+                }
+
+                ctx.restore();
+
+                // Glossy wet sheen or fluffy aura
+                if (isWet > 0.45) {
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${(isWet * 0.45).toFixed(2)})`;
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.ellipse(-6, -24, 52, 14, -0.15, 0.2, Math.PI * 0.85);
+                    ctx.stroke();
+                }
+                if (isFluffy > 0.5) {
+                    ctx.strokeStyle = `rgba(253, 224, 71, ${(isFluffy * 0.45).toFixed(2)})`;
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([6, 6]);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 4, 98, 64, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                ctx.restore();
+            }
+
+            function drawSpaFrame(dt) {
+                const { w, h, cx, cy, rx, ry, baseScale } = getSpaMetrics();
+
+                // Soft spa mat / pedestal
+                ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + ry + 18, rx * 1.18, 24 * baseScale, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = "#f9a8d4";
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                state.hopBounce = Math.max(0, state.hopBounce - dt * 1.6);
+                const targetRoll = state.bellyRolled ? 1 : 0;
+                state.bellyBlend += (targetRoll - state.bellyBlend) * Math.min(1, dt * 8);
+
+                drawCute2DAnimal({
+                    x: cx,
+                    y: cy,
+                    scale: baseScale,
+                    breed: currentAnimal.breed,
+                    accIndex: state.accIndex,
+                    rollBlend: state.bellyBlend,
+                    viewAngle: state.viewAngle,
+                    walkPhase: state.time * 2.5,
+                    bounce: state.hopBounce,
+                    isWet: state.wetness,
+                    isFluffy: state.fluffiness
+                });
+
+                // Mud spots
+                for (const m of mudSpots) {
+                    if (m.alpha <= 0.02) continue;
+                    const mx = cx + m.nx * rx;
+                    const my = cy + m.ny * ry;
+                    ctx.fillStyle = `rgba(116, 74, 42, ${m.alpha.toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.ellipse(mx, my, m.r * baseScale, m.r * 0.72 * baseScale, 0.25, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Soap foam puffs
+                for (const fp of foamPuffs) {
+                    if (fp.alpha <= 0.02) continue;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${fp.alpha.toFixed(2)})`;
+                    ctx.strokeStyle = `rgba(244, 114, 182, ${(fp.alpha * 0.65).toFixed(2)})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx + fp.nx * rx, cy + fp.ny * ry, fp.r * baseScale, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Interactive debris, hardened mud crusts, thorns & scrapes
+                for (const it of items) {
+                    if (it.done) continue;
+                    const ix = cx + it.nx * rx;
+                    const iy = cy + it.ny * ry;
+                    ctx.save();
+                    ctx.translate(ix, iy);
+                    ctx.rotate(it.rot);
+                    ctx.scale(baseScale, baseScale);
+
+                    if (it.kind === "debris") {
+                        ctx.fillStyle = "#4ade80";
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, 12, 7, 0.3, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = "#166534";
+                        ctx.lineWidth = 1.8;
+                        ctx.stroke();
+                    } else if (it.kind === "crust") {
+                        ctx.fillStyle = it.soft > 0.5 ? "#fff1f7" : "#6b4226";
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 13 + it.soft * 3, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = "#452713";
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    } else if (it.kind === "thorn") {
+                        ctx.fillStyle = "#be123c";
+                        ctx.beginPath();
+                        ctx.moveTo(-8, 4);
+                        ctx.lineTo(0, -10);
+                        ctx.lineTo(8, 4);
+                        ctx.closePath();
+                        ctx.fill();
+                    } else if (it.kind === "scrape") {
+                        ctx.fillStyle = it.sprayed ? "rgba(192, 132, 252, 0.85)" : "rgba(244, 63, 94, 0.85)";
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, 11, 7, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                // Water hose arc when active & pointer pressed
+                if (state.tool === "pipe" && state.isPointerDown) {
+                    ctx.save();
+                    ctx.strokeStyle = "#38bdf8";
+                    ctx.lineWidth = 7;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.12, h * 0.22);
+                    ctx.quadraticCurveTo(w * 0.28, state.lastPointer.y - 45, state.lastPointer.x, state.lastPointer.y);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            function drawPenFrame(dt) {
+                const w = canvas.clientWidth || 640;
+                const h = canvas.clientHeight || 420;
+
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+                skyGrad.addColorStop(0, "#e0f7fa");
+                skyGrad.addColorStop(0.45, "#fce7f3");
+                skyGrad.addColorStop(0.46, "#bbf7d0");
+                skyGrad.addColorStop(1, "#86efac");
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // White picket fence accent
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+                ctx.lineWidth = 4;
+                const fenceY = h * 0.44;
+                ctx.beginPath();
+                ctx.moveTo(0, fenceY);
+                ctx.lineTo(w, fenceY);
+                ctx.stroke();
+
+                // Treats
+                for (const tr of penTreats) {
+                    ctx.font = "22px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(tr.kind === "strawberry" ? "🍓" : "🍎", tr.x, tr.y);
+                }
+
+                // Roaming & treat-chasing animals
+                for (const p of penAnimals) {
+                    let targetX = p.tx;
+                    let targetY = p.ty;
+                    let chasing = false;
+
+                    if (penTreats.length > 0) {
+                        let bestIdx = 0;
+                        let bestDist = Math.hypot(p.x - penTreats[0].x, p.y - penTreats[0].y);
+                        for (let i = 1; i < penTreats.length; i++) {
+                            const d = Math.hypot(p.x - penTreats[i].x, p.y - penTreats[i].y);
+                            if (d < bestDist) {
+                                bestDist = d;
+                                bestIdx = i;
+                            }
+                        }
+                        targetX = penTreats[bestIdx].x;
+                        targetY = penTreats[bestIdx].y;
+                        chasing = true;
+                        if (bestDist < 26) {
+                            penTreats.splice(bestIdx, 1);
+                            p.bounce = 0.9;
+                            audio.playPop(720);
+                            spawnParticles(p.x, p.y - 16, "heart", 7);
+                            addToast(p.x, p.y - 42, "Yummy! 💖");
+                        }
+                    }
+
+                    const dx = targetX - p.x;
+                    const dy = targetY - p.y;
+                    const dist = Math.hypot(dx, dy);
+                    let moving = false;
+
+                    if (dist > 8) {
+                        moving = true;
+                        const speed = chasing ? 105 : 46;
+                        p.x += (dx / dist) * speed * dt;
+                        p.y += (dy / dist) * speed * dt;
+                    } else {
+                        p.wait -= dt;
+                        if (p.wait <= 0) {
+                            p.tx = w * (0.16 + Math.random() * 0.68);
+                            p.ty = h * (0.48 + Math.random() * 0.42);
+                            p.wait = 1.2 + Math.random() * 2.2;
+                        }
+                    }
+
+                    p.bounce = Math.max(0, p.bounce - dt * 1.8);
+                    drawCute2DAnimal({
+                        x: p.x,
+                        y: p.y,
+                        scale: 0.46 * (p.breed.scale || 1),
+                        breed: p.breed,
+                        accIndex: p.accIndex,
+                        rollBlend: 0,
+                        viewAngle: dx < -2 ? "left" : "right",
+                        walkPhase: moving ? state.time * 10 : state.time * 2,
+                        bounce: p.bounce,
+                        isWet: 0,
+                        isFluffy: 1
+                    });
+
+                    ctx.fillStyle = "#592643";
+                    ctx.font = "bold 11px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(p.name, p.x, p.y + 24);
+                }
+            }
+
+            /* Pointer Events */
+            function updateReticle(clientX, clientY, pressing) {
+                if (!toolReticle || state.view !== "spa" || state.tool === "crown") {
+                    if (toolReticle) toolReticle.className = "";
+                    return;
+                }
+                const rect = (container || canvas).getBoundingClientRect();
+                toolReticle.style.left = (clientX - rect.left) + "px";
+                toolReticle.style.top = (clientY - rect.top) + "px";
+                const icons = { comb: "🪮", sponge: "🧼", pipe: "🚿", spray: "🧴", bandage: "🩹", dryer: "💨" };
+                toolReticle.textContent = icons[state.tool] || "";
+                toolReticle.classList.add("active-hit");
+                toolReticle.classList.toggle("active-press", Boolean(pressing));
+            }
+
+            canvas.addEventListener("pointerdown", (e) => {
+                audio.resume();
+                try {
+                    if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+                } catch (_) {}
+                const rect = canvas.getBoundingClientRect();
+                const px = e.clientX - rect.left;
+                const py = e.clientY - rect.top;
+                state.lastPointer = { x: px, y: py };
+
+                if (state.view === "spa") {
+                    state.isPointerDown = true;
+                    updateReticle(e.clientX, e.clientY, true);
+                    applySpaToolAt(px, py, 0.08);
+                } else if (state.view === "pen") {
+                    for (let i = penAnimals.length - 1; i >= 0; i--) {
+                        const p = penAnimals[i];
+                        if (Math.hypot(px - p.x, py - p.y) < 42) {
+                            p.bounce = 0.9;
+                            audio.playOink(p.breed.pitch || 1.0);
+                            spawnParticles(px, py, "heart", 7);
+                            addToast(p.x, p.y - 40, `${p.name} loves pets! 💕`);
+                            return;
+                        }
+                    }
+                    if (py > (canvas.clientHeight || 420) * 0.44) {
+                        dropTreat(Math.random() < 0.5 ? "strawberry" : "apple", px, py);
+                    }
+                }
+            });
+
+            canvas.addEventListener("pointermove", (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const px = e.clientX - rect.left;
+                const py = e.clientY - rect.top;
+                state.lastPointer = { x: px, y: py };
+                updateReticle(e.clientX, e.clientY, state.isPointerDown);
+                if (state.view === "spa" && state.isPointerDown) {
+                    applySpaToolAt(px, py, 0.032);
+                }
+            });
+
+            function releasePointer(e) {
+                if (e && typeof e.pointerId === "number") {
+                    try {
+                        if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+                            canvas.releasePointerCapture(e.pointerId);
+                        }
+                    } catch (_) {}
+                }
+                state.isPointerDown = false;
+                if (toolReticle) toolReticle.classList.remove("active-press");
+            }
+            canvas.addEventListener("pointerup", releasePointer);
+            canvas.addEventListener("pointercancel", releasePointer);
+
+            /* UI Bindings */
+            document.querySelectorAll(".tool-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    audio.resume();
+                    audio.playClick();
+                    state.tool = btn.getAttribute("data-tool") || "pipe";
+                    updateProgressAndHints();
+                });
+            });
+
+            document.querySelectorAll(".cam-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    audio.resume();
+                    audio.playClick();
+                    const ang = btn.getAttribute("data-angle");
+                    if (ang === "belly") {
+                        state.bellyRolled = !state.bellyRolled;
+                        if (bellyRollBtn) {
+                            bellyRollBtn.textContent = state.bellyRolled ? "🐾 Stand Up" : "🐾 Belly Roll";
+                            bellyRollBtn.style.background = state.bellyRolled ? "#ff5c93" : "#f3e8ff";
+                            bellyRollBtn.style.color = state.bellyRolled ? "#ffffff" : "#6b21a8";
+                        }
+                        if (state.bellyRolled) {
+                            audio.playOink(currentAnimal.breed.pitch || 1.05);
+                            const { cx, cy, ry } = getSpaMetrics();
+                            addToast(cx, cy - ry - 20, "Tummy time! 💕");
+                        }
+                        updateProgressAndHints();
+                        return;
+                    }
+                    if (["front", "left", "right", "back"].includes(ang)) {
+                        state.viewAngle = ang;
+                        state.hopBounce = Math.max(state.hopBounce, 0.35);
+                    }
+                });
+            });
+
+            tabSpa?.addEventListener("click", () => { audio.resume(); audio.playClick(); switchView("spa"); });
+            tabPen?.addEventListener("click", () => { audio.resume(); audio.playClick(); switchView("pen"); });
+            sceneSelect?.addEventListener("change", (e) => { audio.resume(); audio.playClick(); state.preset = e.target.value; buildAnimalMess(); });
+            sendToPenBtn?.addEventListener("click", sendCurrentToPen);
+            nextPigBtn?.addEventListener("click", () => { audio.resume(); audio.playClick(); spawnNextAnimal(true); });
+            muteBtn?.addEventListener("click", () => { const m = audio.toggleMute(); muteBtn.textContent = m ? "🔇" : "🔊"; });
+            document.getElementById("dropStrawberryBtn")?.addEventListener("click", () => dropTreat("strawberry"));
+            document.getElementById("dropAppleBtn")?.addEventListener("click", () => dropTreat("apple"));
+            document.getElementById("clearPenBtn")?.addEventListener("click", clearPen);
+
+            function handleResize() {
+                const parent = canvas.parentElement;
+                if (!parent) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = Math.max(1, parent.clientWidth);
+                const h = Math.max(1, parent.clientHeight);
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
+                new ResizeObserver(handleResize).observe(canvas.parentElement);
+            }
+            window.addEventListener("resize", handleResize);
+            handleResize();
+            loadPenAnimals();
+            buildAnimalMess();
+            showArrivalPill(currentAnimal);
+
+            let prev = performance.now();
+            function loop(now) {
+                requestAnimationFrame(loop);
+                try {
+                    const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+                    prev = now;
+                    state.time += dt;
+
+                    const w = canvas.clientWidth || 640;
+                    const h = canvas.clientHeight || 420;
+                    ctx.clearRect(0, 0, w, h);
+
+                    if (state.view === "spa") drawSpaFrame(dt);
+                    else drawPenFrame(dt);
+
+                    for (let i = particles.length - 1; i >= 0; i--) {
+                        const pt = particles[i];
+                        pt.life += dt;
+                        if (pt.life >= pt.maxLife) {
+                            particles.splice(i, 1);
+                            continue;
+                        }
+                        pt.vy += 180 * dt;
+                        pt.x += pt.vx * dt;
+                        pt.y += pt.vy * dt;
+                        ctx.globalAlpha = Math.max(0, 1 - pt.life / pt.maxLife);
+                        ctx.fillStyle = pt.color;
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.globalAlpha = 1;
+                    }
+
+                    for (let i = toasts.length - 1; i >= 0; i--) {
+                        const t = toasts[i];
+                        t.life += dt;
+                        if (t.life >= t.maxLife) {
+                            toasts.splice(i, 1);
+                            continue;
+                        }
+                        t.y += t.vy * dt;
+                        const alpha = Math.max(0, 1 - t.life / t.maxLife);
+                        ctx.save();
+                        ctx.globalAlpha = alpha;
+                        ctx.font = "bold 12px sans-serif";
+                        const tw = ctx.measureText(t.text).width + 18;
+                        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+                        ctx.strokeStyle = "#f9a8d4";
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.roundRect(t.x - tw * 0.5, t.y - 12, tw, 22, 11);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = "#9d174d";
+                        ctx.textAlign = "center";
+                        ctx.fillText(t.text, t.x, t.y + 3);
+                        ctx.restore();
+                    }
+                } catch (err) {
+                    showErrorBanner(err?.message || "2D render error");
+                }
+            }
+            requestAnimationFrame(loop);
         }
 
-        /* Initialize game cleanly */
-        resizeCanvas();
-        penState.pigs = loadPenPigs();
-        penCountEl.textContent = String(penState.pigs.length);
-        spawnNewPig();
-        requestAnimationFrame(frame);
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", init2DSpaApp);
+        } else {
+            init2DSpaApp();
+        }
     </script>
 </body>
 </html>
