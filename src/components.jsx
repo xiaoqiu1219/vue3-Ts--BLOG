@@ -1,7 +1,7 @@
 import journeyImg from "../public/images/journey.jpg";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { NavLink, Link } from "react-router-dom";
-import { Home, FileText, Grid2X2, CalendarDays, UserRound, Github, Rss, Mail, Eye, Clock, ArrowUpRight, Globe2, Palette, Search, Sun, Moon, MessageCircle } from "lucide-react";
+import { Home, FileText, Grid2X2, CalendarDays, UserRound, Github, Rss, Mail, Eye, Clock, ArrowUpRight, Globe2, Palette, Search, Sun, Moon, MessageCircle, ChevronDown, Check } from "lucide-react";
 import { useI18n } from "./i18n";
 
 export function Sidebar({theme,setTheme}) {
@@ -25,8 +25,41 @@ export function Sidebar({theme,setTheme}) {
 export function Topbar() {
   const {t,lang,setLang}=useI18n();
   const [dark,setDark]=useState(true);
+  const [langOpen,setLangOpen]=useState(false);
+  const langRef=useRef(null);
   useEffect(()=>{document.body.dataset.light=dark?"":"1"},[dark]);
-  return <header className="topbar"><div className="search"><Search size={15}/><input placeholder={t("search")}/></div><div className="topbar-right"><button className="icon-btn" onClick={()=>setDark(v=>!v)} title={t("theme")}>{dark?<Moon size={16}/>:<Sun size={16}/>}</button><div className="lang-drop"><Globe2 size={14}/><select value={lang} onChange={e=>setLang(e.target.value)}><option value="zh">中文</option><option value="en">EN</option></select></div><div className="equalizer">{Array.from({length:18},(_,i)=><i key={i} style={{height:`${8+(i*17)%27}px`}}/>)}</div><span className="hello">{t("greeting")}</span><div className="avatar">J</div></div></header>;
+  useEffect(()=>{
+    if(!langOpen) return;
+    const onDown=e=>{if(langRef.current&&!langRef.current.contains(e.target))setLangOpen(false);};
+    const onKey=e=>{if(e.key==="Escape")setLangOpen(false);};
+    document.addEventListener("pointerdown",onDown);
+    document.addEventListener("keydown",onKey);
+    return()=>{document.removeEventListener("pointerdown",onDown);document.removeEventListener("keydown",onKey);};
+  },[langOpen]);
+  const langs=[["zh","中文","ZH"],["en","English","EN"]];
+  return <header className="topbar">
+    <div className="search"><Search size={15}/><input placeholder={t("search")}/></div>
+    <div className="topbar-right">
+      <button className="icon-btn" onClick={()=>setDark(v=>!v)} title={t("theme")}>{dark?<Moon size={16}/>:<Sun size={16}/>}</button>
+      <div className={"lang-drop"+(langOpen?" open":"")} ref={langRef}>
+        <button type="button" className="lang-trigger" onClick={()=>setLangOpen(v=>!v)} aria-haspopup="listbox" aria-expanded={langOpen} title={t("language")}>
+          <Globe2 size={14}/>
+          <span className="lang-now">{lang==="zh"?"中文":"EN"}</span>
+          <ChevronDown size={13} className="lang-caret"/>
+        </button>
+        <div className="lang-menu" role="listbox" aria-label={t("language")}>
+          {langs.map(([v,name,code])=><button type="button" key={v} role="option" aria-selected={lang===v} className={"lang-option"+(lang===v?" active":"")} onClick={()=>{setLang(v);setLangOpen(false);}}>
+            <span className="lang-code">{code}</span>
+            <span className="lang-name">{name}</span>
+            {lang===v&&<Check size={13} className="lang-check"/>}
+          </button>)}
+        </div>
+      </div>
+      <div className="equalizer">{Array.from({length:18},(_,i)=><i key={i} style={{height:`${8+(i*17)%27}px`}}/>)}</div>
+      <span className="hello">{t("greeting")}</span>
+      <div className="avatar">J</div>
+    </div>
+  </header>;
 }
 export function ProfileCard() {
   const {t}=useI18n();
