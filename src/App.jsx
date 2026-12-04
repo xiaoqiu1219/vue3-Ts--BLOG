@@ -1,3 +1,6 @@
+import heroMascotImg from "../public/images/hero-mascot.png";
+import aboutIllustration from "../public/images/about-illustration.png";
+import categoriesBanner from "../public/images/cover-3.jpg";
 import React, { useEffect, useState } from "react";
 import { Routes, Route, Link, useParams, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -21,7 +24,7 @@ function Footer() {
 }
 function Hero() {
   const {t}=useI18n();
-  return <section className="hero"><div className="hero-copy"><span className="eyebrow">{t("welcome")} ✦</span><h1>{t("heroLine1")}<br/><em>{t("heroLine2")}</em></h1><p>{t("heroDesc")}</p><div className="hero-actions"><Link to="/articles" className="primary-btn magnetic">{t("explore")} <span>→</span></Link><button className="ghost-btn magnetic" onClick={()=>document.querySelector(".mascot-mini-chat")?.click()}><span className="play-dot">▶</span>{t("watchIntro")}</button></div></div><div className="hero-visual"><img className="hero-mascot" src="/images/hero-mascot.png" alt=""/><div className="hero-caption">CODE · LIFE · MORE</div></div></section>;
+  return <section className="hero"><div className="hero-copy"><span className="eyebrow">{t("welcome")} ✦</span><h1>{t("heroLine1")}<br/><em>{t("heroLine2")}</em></h1><p>{t("heroDesc")}</p><div className="hero-actions"><Link to="/articles" className="primary-btn magnetic">{t("explore")} <span>→</span></Link><button className="ghost-btn magnetic" onClick={()=>document.querySelector(".mascot-mini-chat")?.click()}><span className="play-dot">▶</span>{t("watchIntro")}</button></div></div><div className="hero-visual"><img className="hero-mascot" src={heroMascotImg} alt=""/><div className="hero-caption">CODE · LIFE · MORE</div></div></section>;
 }
 function Home() {
   const {t}=useI18n();
@@ -148,7 +151,7 @@ function Archive() {
 }
 function Categories() {
   const {t,lang}=useI18n();
-  return <Page><Shell><PageHeading eyebrow={t("exploreEyebrow")} title={t("categories")} description={t("categoriesDesc")}/><div className="category-banner"><img src="/images/cover-3.jpg" alt=""/></div><div className="category-grid">{categories.map(item=><Link to="/articles" className="glass category tilt-card" key={item.name.en}><span>{item.icon}</span><h2>{item.name[lang]}</h2><small>{item.count} {lang==="zh"?"篇文章":"articles"}</small></Link>)}</div></Shell></Page>;
+  return <Page><Shell><PageHeading eyebrow={t("exploreEyebrow")} title={t("categories")} description={t("categoriesDesc")}/><div className="category-banner"><img src={categoriesBanner} alt=""/></div><div className="category-grid">{categories.map(item=><Link to="/articles" className="glass category tilt-card" key={item.name.en}><span>{item.icon}</span><h2>{item.name[lang]}</h2><small>{item.count} {lang==="zh"?"篇文章":"articles"}</small></Link>)}</div></Shell></Page>;
 }
 function Tags() {
   const {t,lang}=useI18n();
@@ -166,7 +169,7 @@ function About() {
         <p className="about-eng">A passionate developer who loves technology and exploring the unknown.</p>
         <button className="primary-btn magnetic">{t("learnMore")} →</button>
       </div>
-      <div className="about-illustration"><img src="/images/about-illustration.png" alt="About"/></div>
+      <div className="about-illustration"><img src={aboutIllustration} alt="About"/></div>
     </section>
     <section className="glass my-skills">
       <div className="section-mini-title"><span>⚡ {t("mySkills")} / {lang==="zh"?"技能栈":"Skills"}</span></div>

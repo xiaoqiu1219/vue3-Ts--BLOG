@@ -21,6 +21,11 @@ module.exports = {
       exclude: /node_modules/,
       use: { loader: "babel-loader", options: { presets: ["@babel/preset-env", ["@babel/preset-react", { runtime: "automatic" }]] } }
     }, {
+      // 图片走资源模块，输出到 assets/ 并带上 publicPath 前缀
+      test: /\.(png|jpe?g|gif|svg|webp|avif)$/i,
+      type: "asset/resource",
+      generator: { filename: "assets/[name].[hash:8][ext]" }
+    }, {
       test: /\.css$/,
       use: [
         "style-loader",
