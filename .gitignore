@@ -5,12 +5,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
 node_modules
 .DS_Store
 dist
-dist-ssr
 coverage
 *.local
 
@@ -18,25 +16,8 @@ coverage
 .vscode/*
 !.vscode/extensions.json
 .idea
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
+
+# 设计参考稿，不参与构建
+ui-ref/
+
 *.sw?
-
-*.tsbuildinfo
-
-.eslintcache
-
-# Cypress
-/cypress/videos/
-/cypress/screenshots/
-
-# Vitest
-__screenshots__/
-
-# Brainstorming visual companion
-.superpowers/
-
-# Vite
-*.timestamp-*-*.mjs

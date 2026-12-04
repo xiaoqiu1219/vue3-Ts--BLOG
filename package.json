@@ -1,57 +1,46 @@
 {
-  "name": "package",
-  "version": "0.0.0",
+  "name": "jcc-cyber-blog",
+  "version": "1.0.0",
   "private": true,
-  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "run-p type-check \"build-only {@}\" --",
-    "preview": "vite preview",
-    "build-only": "vite build",
-    "type-check": "vue-tsc --build",
-    "lint": "run-s lint:*",
-    "lint:oxlint": "oxlint . --fix",
-    "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/",
-    "prepare": "husky",
-    "commit": "cz"
+    "start": "webpack serve --mode development",
+    "build": "webpack --mode production",
+    "commit": "cz",
+    "prepare": "husky"
   },
   "dependencies": {
-    "@tanstack/vue-virtual": "^3.13.28",
-    "axios": "^1.7.3",
-    "gsap": "^3.15.0",
-    "pinia": "^3.0.4",
-    "vue": "^3.5.29",
-    "vue-i18n": "^11.4.16",
-    "vue-router": "^5.0.3"
+    "framer-motion": "^11.11.17",
+    "katex": "^0.16.11",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.1",
+    "react-router-dom": "^6.28.0",
+    "rehype-highlight": "^7.0.2",
+    "rehype-katex": "^7.0.1",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.0"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.0.1",
-    "@commitlint/config-conventional": "^21.0.1",
-    "@tsconfig/node24": "^24.0.4",
-    "@types/node": "^24.11.0",
-    "@vitejs/plugin-vue": "^6.0.4",
-    "@vitejs/plugin-vue-jsx": "^5.1.4",
-    "@vue/eslint-config-typescript": "^14.7.0",
-    "@vue/tsconfig": "^0.8.1",
-    "commitizen": "^4.3.1",
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "@babel/preset-react": "^7.25.9",
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "autoprefixer": "^10.4.20",
+    "babel-loader": "^9.2.1",
+    "commitizen": "^4.3.2",
+    "css-loader": "^7.1.2",
     "cz-customizable": "^7.5.4",
-    "eslint": "^10.0.2",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-oxlint": "~1.50.0",
-    "eslint-plugin-vue": "~10.8.0",
+    "html-webpack-plugin": "^5.6.3",
     "husky": "^9.1.7",
-    "jiti": "^2.6.1",
-    "npm-run-all2": "^8.0.4",
-    "oxlint": "~1.50.0",
-    "prettier": "3.8.1",
-    "typescript": "~5.9.3",
-    "vite": "^7.3.1",
-    "vite-plugin-vue-devtools": "^8.0.6",
-    "vue-tsc": "^3.2.5"
-  },
-  "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "postcss": "^8.4.49",
+    "postcss-loader": "^8.1.1",
+    "style-loader": "^4.0.0",
+    "tailwindcss": "^3.4.16",
+    "webpack": "^5.97.1",
+    "webpack-cli": "^6.0.1",
+    "webpack-dev-server": "^5.2.0"
   },
   "config": {
     "commitizen": {
@@ -60,5 +49,8 @@
     "cz-customizable": {
       "config": ".cz-config.cjs"
     }
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }

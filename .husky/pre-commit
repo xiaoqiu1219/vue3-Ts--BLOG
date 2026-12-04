@@ -7,7 +7,7 @@ list=$(mktemp)
 trap 'rm -f "$list"' EXIT
 
 git diff --cached -z --name-only --diff-filter=ACMR -- \
-  '*.js' '*.jsx' '*.mjs' '*.cjs' '*.ts' '*.tsx' '*.mts' '*.cts' '*.vue' > "$list"
+  '*.js' '*.jsx' '*.mjs' '*.cjs' > "$list"
 
 if [ ! -s "$list" ]; then
   echo "pre-commit: 没有改动的代码文件，跳过 lint"
@@ -19,5 +19,9 @@ while IFS= read -r -d '' file; do
   printf '%s\n' "$file"
 done < "$list"
 
-xargs -0 ./node_modules/.bin/oxlint < "$list"
-xargs -0 ./node_modules/.bin/eslint --cache --no-warn-ignored < "$list"
+# 本项目默认不带 ESLint，装了就校验，没装就跳过（CI 仍会跑生产构建兜底）
+if [ -x ./node_modules/.bin/eslint ]; then
+  xargs -0 ./node_modules/.bin/eslint --no-warn-ignored < "$list"
+else
+  echo "pre-commit: 未安装 ESLint，跳过 lint（CI 的 ci.yml 会执行生产构建）"
+fi

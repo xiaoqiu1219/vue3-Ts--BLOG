@@ -23,7 +23,8 @@ description: 用于提交和推送代码。当用户说"提交代码"、"推送�
 |--------|------|
 | `origin` | `https://github.com/xiaoqiu1219/vue3-Ts--BLOG.git`（GitHub） |
 
-该仓库关联了 GitHub Actions 自动部署到 GitHub Pages。**不要**再添加或推送到 Gitee 等其他远程。
+主分支为 `master`。该仓库关联了 GitHub Actions（`.github/workflows/`）自动部署到 GitHub Pages。
+**不要**再添加或推送到 Gitee 等其他远程。
 
 推送前先确认远端配置：
 
@@ -66,13 +67,16 @@ git commit -m "type(scope): 中文描述"
 **提交信息要求**：
 - 使用**中文**描述
 - 遵循 conventional commits 格式：`type(scope): 中文描述`
-- 常用 type：`feat`（新功能）、`fix`（修复）、`chore`（杂项）、`style`（样式）、`refactor`（重构）、`docs`（文档）、`ci`（CI/CD）
+- 常用 type：`feat`（新功能）、`fix`（修复）、`chore`（杂项）、`style`（样式）、`refactor`（重构）、`docs`（文档）、`ci`（CI/CD）、`build`（构建/webpack 配置）
+- 不知道该写什么 scope 时可以直接省略：`type: 中文描述`
+- 也可以交互式生成：`npm run commit`（Commitizen + cz-customizable）
 
-提交前 preCommit hook 只对**暂存区里有改动的代码文件**执行 oxlint + ESLint（只校验，不自动修复）：
+提交时有两个 husky 钩子生效：
 
-- 涉及 `package.json`、`tsconfig*.json`、`eslint.config.ts`、`vite.config.ts` 等配置改动时，手动执行 `npx oxlint . && npx eslint .` 做一次全量校验
-- 改动 TS/Vue 源码时建议本地跑 `npm run type-check`（类型检查无法按文件裁剪，CI 构建也会兜底）
-- CI 的 `ci.yml` 仍会对全项目执行 ESLint 和类型检查
+- `commit-msg` — commitlint 按 `.commitlintrc.json` 校验提交信息，不合规范直接拒绝提交
+- `pre-commit` — 只对**暂存区里有改动的代码文件**执行 ESLint（仅校验，不自动修复）；项目未安装 ESLint 时自动跳过
+
+涉及 `webpack.config.js`、`package.json`、`tailwind.config.js`、`postcss.config.js` 等配置改动时，手动执行一次 `npm run build` 做全量校验。
 
 ### 第 4 步：推送到 GitHub
 
@@ -87,4 +91,4 @@ git push origin master
 汇总提交和推送结果，告知用户：
 - 提交的 hash 和 message
 - origin（GitHub）推送状态
-- 部署到 GitHub Pages 通常需要 1-2 分钟
+- `ci.yml` 构建检查与 `deploy.yml` 部署到 GitHub Pages 通常需要 1-2 分钟

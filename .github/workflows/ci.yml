@@ -1,4 +1,4 @@
-# CI：每次 push 和 PR 执行代码质量检查
+# CI：每次 push 和 PR 执行构建检查
 name: CI
 
 on:
@@ -8,8 +8,8 @@ on:
     branches: [master]
 
 jobs:
-  lint:
-    name: ESLint & 类型检查
+  build:
+    name: 依赖安装 & 生产构建
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,8 +21,5 @@ jobs:
 
       - run: npm ci
 
-      - name: ESLint 代码规范
-        run: npx eslint . --cache
-
-      - name: TypeScript 类型检查
-        run: npx vue-tsc --noEmit
+      - name: Webpack 生产构建
+        run: npm run build

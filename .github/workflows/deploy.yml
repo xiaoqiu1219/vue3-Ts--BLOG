@@ -32,7 +32,17 @@ jobs:
       - run: npm ci
 
       - name: 构建项目
-        run: npx vite build
+        # 仓库部署在 https://<user>.github.io/<repo>/ 子路径下，资源与路由都按仓库名推导
+        env:
+          PUBLIC_PATH: /${{ github.event.repository.name }}/
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build
+
+      - name: 生成 SPA 回退页与 .nojekyll
+        # 404.html 让刷新任意前端路由都不会 404；.nojekyll 防止 GitHub Pages 忽略下划线开头的文件
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
 
       - name: 配置 GitHub Pages
         uses: actions/configure-pages@v4
