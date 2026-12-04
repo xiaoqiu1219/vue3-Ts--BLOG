@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(ellipse at 75% 4%,#17134b 0,transparent 34%),radial-gradient(ellipse at 15% 90%,#111b49 0,transparent 30%),#080b1b;overflow-x:hidden;overflow-x:clip}
 a{color:inherit;text-decoration:none}button,input{font:inherit}
 .app-shell{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr) 292px;gap:22px;max-width:1700px;margin:auto;padding:0 24px}
-.sidebar{height:100vh;position:sticky;top:0;border-right:1px solid #25264a;padding:30px 18px 22px 0;display:flex;flex-direction:column;z-index:3;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}.sidebar::-webkit-scrollbar{width:0}
+.sidebar{height:100vh;position:sticky;top:0;border-right:1px solid #25264a;padding:30px 18px 22px 0;display:flex;flex-direction:column;z-index:3;overflow:hidden}
 .brand{display:flex;align-items:center;gap:12px;padding:4px 12px 40px}.brand-mark{font-size:38px;color:#a78bff;text-shadow:0 0 22px #8558ff;transform:rotate(-25deg)}.brand b{display:block;font-size:19px}.brand small,.sidebar small{display:block;color:#9da3c5;margin-top:5px;font-size:12px}
 .sidebar nav{display:grid;gap:8px}.nav-link{height:44px;display:flex;align-items:center;gap:14px;padding:0 15px;border-radius:14px;color:#b8bdd9;font-size:14px;transition:.25s}.nav-link:hover,.nav-link.active{color:#fff;background:linear-gradient(100deg,#7544ed,#38248b);box-shadow:0 0 24px #7447ed55}
 .sidebar-bottom{margin-top:auto}.theme-switch{display:flex;gap:20px;justify-content:center;padding:15px;color:#9ca4c9}.mini-card{margin-top:15px;padding:18px;border:1px solid #33305f;border-radius:18px;background:linear-gradient(145deg,#211b48,#11152d)}.planet{height:90px;display:grid;place-items:center;font-size:52px;color:#b8a2ff;text-shadow:0 0 30px #835aff}.mini-card b,.mini-card span{display:block;font-size:14px;margin-top:7px}.socials{display:flex;justify-content:space-around;margin-top:22px;color:#a9afd0}.socials svg{width:18px}
@@ -181,3 +181,21 @@ body[data-theme="arctic"] .brand-mark,body[data-theme="arctic"] .hero h1 em,body
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7a5cff,#4d3ab0)}
 ::-webkit-scrollbar-corner{background:transparent}
 *{scrollbar-width:thin;scrollbar-color:#5b46c9 transparent}
+
+/* 视口高度偏矮时压缩侧边栏，避免底部控件被裁掉。
+   注意：这里不能用 overflow-y:auto —— 侧边栏一旦可滚动，滚轮停在左栏上就会滚左栏而页面不动，
+   看上去就是图标在「抖」。 */
+@media (max-height:900px){
+  .brand{padding-bottom:20px}
+  .sidebar nav{gap:6px}
+  .control-label{padding:8px 10px 5px}
+  .mini-card{margin-top:10px;padding:14px}
+  .mini-card .planet{height:58px;font-size:38px}
+  .socials{margin-top:12px}
+}
+@media (max-height:800px){
+  .sidebar{padding-top:18px;padding-bottom:14px}
+  .nav-link{height:40px}
+  .mini-card{display:none}
+  .socials{margin-top:10px}
+}
