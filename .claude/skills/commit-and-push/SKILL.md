@@ -21,7 +21,7 @@ description: 用于提交和推送代码。当用户说"提交代码"、"推送�
 
 | 远程名 | 地址 |
 |--------|------|
-| `origin` | `https://github.com/xiaoqiu1219/vue3-Ts--BLOG.git`（GitHub） |
+| `origin` | `https://github.com/xiaoqiu1219/blog.git`（GitHub） |
 
 主分支为 `master`。该仓库关联了 GitHub Actions（`.github/workflows/`）自动部署到 GitHub Pages。
 **不要**再添加或推送到 Gitee 等其他远程。

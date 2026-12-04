@@ -4,6 +4,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master]
+  # 仓库改名后 Pages 子路径会变（/<repo>/），手动触发一次即可让产物指向新路径
+  workflow_dispatch:
 
 concurrency:
   group: pages
